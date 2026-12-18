@@ -1,14 +1,29 @@
+```gitignore
+# Dependencies
 node_modules/
+
+# Build outputs
 .next/
 dist/
 out/
 coverage/
+
+# Environment variables and secrets
 .env
 .env.local
 .env.*.local
+
+# Logs
 *.log
+
+# OS files
 .DS_Store
 Thumbs.db
+
+# Local database files
 backend/prisma/dev.db
 backend/prisma/*.db-journal
+
+# Generated files
 backend/generated/
+```
