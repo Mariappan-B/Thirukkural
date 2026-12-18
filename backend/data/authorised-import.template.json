@@ -1,0 +1,43 @@
+{
+  "sourceDescription": "Classical Thirukkural commentary import template (original Kural text kept separate from commentaries)",
+  "rightsAttestation": "Confirm CC BY-SA 4.0 attribution/share-alike for Tamil Wikisource (Parimelazhagar) and verify reuse terms + retain original header page for Project Madurai pm0650.pdf (Manakkudavar) before setting rightsVerified to true.",
+  "importedBy": "YOUR_NAME",
+  "kurals": [
+    {
+      "number": 1,
+      "sectionTa": "அறத்துப்பால்",
+      "chapterTa": "கடவுள் வாழ்த்து",
+      "line1Ta": "அகர முதல எழுத்தெல்லாம் ஆதி",
+      "line2Ta": "பகவன் முதற்றே உலகு.",
+      "sourceUrl": "https://www.ytamizh.com/thirukural/kural-1/",
+      "explanations": [
+        {
+          "author": "PARIMELAZHAGAR",
+          "textTa": "PASTE_VERIFIED_PARIMELAZHAGAR_URAI_VERBATIM_HERE",
+          "sourceName": "Tamil Wikisource",
+          "sourceUrl": "https://ta.wikisource.org/wiki/திருக்குறள்_பரிமேலழகர்_உரை",
+          "licenseName": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "attributionText": "Tamil Wikisource — திருக்குறள் பரிமேலழகர் உரை (CC BY-SA 4.0). Attribution and share-alike terms apply.",
+          "shareAlikeRequired": true,
+          "headerRetained": false,
+          "rightsVerified": false,
+          "licenseNote": "Preserve CC BY-SA 4.0 attribution and share-alike requirements."
+        },
+        {
+          "author": "MANAKKUDAVAR",
+          "textTa": "PASTE_VERIFIED_MANAKKUDAVAR_URAI_VERBATIM_HERE",
+          "sourceName": "Project Madurai",
+          "sourceUrl": "https://www.projectmadurai.org/pm_etexts/pdf/pm0650.pdf",
+          "licenseName": "Project Madurai distribution terms",
+          "licenseUrl": "https://www.projectmadurai.org/pm_etexts/pdf/pm0650.pdf",
+          "attributionText": "Project Madurai (pm0650.pdf) — original header page must be retained. Verify reuse terms before extraction or republication.",
+          "shareAlikeRequired": false,
+          "headerRetained": false,
+          "rightsVerified": false,
+          "licenseNote": "Verify reuse terms and retain original header page before setting headerRetained and rightsVerified to true."
+        }
+      ]
+    }
+  ]
+}

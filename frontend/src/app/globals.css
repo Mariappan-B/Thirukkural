@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-manuscript-bg: #e9d9b5;
+  --color-manuscript-surface: #f3e8ce;
+  --color-manuscript-card: #e2d0a8;
+  --color-manuscript-ink: #382719;
+  --color-manuscript-muted: #70573a;
+  --color-manuscript-border: #a98b5e;
+  --color-manuscript-accent: #80552e;
+  --color-manuscript-dark: #49321f;
+
+  --font-serif: var(--font-tamil-serif), "Noto Serif Tamil", Georgia, serif;
+  --font-sans: var(--font-tamil-sans), "Noto Sans Tamil", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --bg-main: #e9d9b5;
+  --bg-secondary: #f3e8ce;
+  --bg-card: #e2d0a8;
+  --text-primary: #382719;
+  --text-secondary: #70573a;
+  --border-color: #a98b5e;
+  --accent-primary: #80552e;
+  --accent-dark: #49321f;
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html:lang(en), html:lang(ta-Latn) {
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+html:lang(en) .font-serif, html:lang(ta-Latn) .font-serif {
+  font-family: Georgia, "Times New Roman", serif;
+}
+blockquote[lang="ta"], [lang="ta"] {
+  font-family: var(--font-tamil-serif), "Noto Serif Tamil", serif;
+}
+
+body {
+  /* Subtle horizontal palm-leaf grain inspired by traditional ஓலைச்சுவடி */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(128, 85, 46, 0.022) 0px,
+      rgba(128, 85, 46, 0.022) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(ellipse at top, rgba(243, 232, 206, 0.55), transparent 68%),
+    linear-gradient(180deg, #ede0c0 0%, #e9d9b5 50%, #e4d2aa 100%);
+  background-attachment: fixed;
+}
+
+/* Engraved manuscript double frame */
+.oolaichuvadi-leaf {
+  position: relative;
+  border: 1px solid #a98b5e;
+  box-shadow:
+    inset 0 0 0 3px rgba(243, 232, 206, 0.55),
+    inset 0 0 0 4px rgba(169, 139, 94, 0.38),
+    0 2px 6px rgba(73, 50, 31, 0.06);
+}
+
+/* Traditional palm-leaf fiber wash on reading surfaces */
+.oolaichuvadi-surface {
+  background-color: #f3e8ce;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(112, 87, 58, 0.018) 0px,
+    rgba(112, 87, 58, 0.018) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+}
+
+/* Card surface for supporting content */
+.oolaichuvadi-card {
+  background-color: #e2d0a8;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(112, 87, 58, 0.02) 0px,
+    rgba(112, 87, 58, 0.02) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+}
+
+/* Accessible focus outlines matching the manuscript palette */
+:focus-visible {
+  outline: 2px solid #80552e;
+  outline-offset: 2px;
+}
+
+/* Selection tone */
+::selection {
+  background-color: rgba(128, 85, 46, 0.22);
+  color: #382719;
+}
+
+@keyframes leafFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.leaf-enter {
+  animation: leafFadeIn 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf-enter {
+    animation: none;
+  }
+}

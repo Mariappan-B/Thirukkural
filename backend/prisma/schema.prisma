@@ -1,0 +1,378 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SectionCode {
+  VIRTUE
+  WEALTH
+  LOVE
+}
+
+/// Strictly restricted to the two classical commentary authors.
+enum ExplanationAuthor {
+  PARIMELAZHAGAR
+  MANAKKUDAVAR
+}
+
+enum ContentStatus {
+  VERIFIED
+  PARTIAL
+  AWAITING_AUTHORISED_IMPORT
+}
+
+enum PreferredLanguage {
+  ta
+  en
+  tl
+}
+
+enum CircleRole {
+  OWNER
+  MEMBER
+}
+
+enum CircleMemberStatus {
+  ACTIVE
+  LEFT
+  REMOVED
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  username           String
+  usernameNormalized String   @unique
+  passwordHash       String
+  timezone           String   @default("Asia/Kolkata")
+  preferredLanguage  PreferredLanguage @default(ta) @map("preferred_language")
+  journeyStartDate   DateTime @db.Date
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  sessions              Session[]
+  dailyAssignments      DailyAssignment[]
+  readingCompletions    ReadingCompletion[]
+  readingStreak         ReadingStreak?
+  ownedCircles          ReadingCircle[]             @relation("CircleOwner")
+  circleMemberships     CircleMember[]
+  createdInvitations    CircleInvitation[]          @relation("InvitationCreator")
+  circleMemberSnapshots CircleDailyMemberSnapshot[]
+  circleCompletions     CircleDailyCompletion[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  tokenHash  String   @unique
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Section {
+  id           Int         @id
+  code         SectionCode @unique
+  nameTa       String
+  nameEn       String
+  chapterCount Int
+  kuralCount   Int
+  startKural   Int
+  endKural     Int
+
+  chapters Chapter[]
+  kurals   Kural[]
+
+  @@map("sections")
+}
+
+model Chapter {
+  id         Int    @id
+  sectionId  Int
+  number     Int    @unique
+  nameTa     String
+  nameEn     String
+  startKural Int
+  endKural   Int
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  kurals  Kural[]
+
+  @@index([sectionId])
+  @@map("chapters")
+}
+
+model Kural {
+  id             Int           @id
+  number         Int           @unique
+  sectionId      Int
+  chapterId      Int
+  line1Ta        String?
+  line2Ta        String?
+  contentStatus  ContentStatus @default(AWAITING_AUTHORISED_IMPORT)
+  sourceUrl      String
+  sourceName     String?
+  licenseName    String?
+  attributionText String?
+  rightsVerified Boolean       @default(false)
+  importedAt     DateTime?
+  updatedAt      DateTime      @updatedAt
+
+  section            Section                 @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  chapter            Chapter                 @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  explanations       Explanation[]
+  dailyAssignments   DailyAssignment[]
+  readingCompletions ReadingCompletion[]
+  circleAssignments  CircleDailyAssignment[]
+  circleCompletions  CircleDailyCompletion[]
+
+  @@index([sectionId])
+  @@index([chapterId])
+  @@index([contentStatus])
+  @@map("kurals")
+}
+
+model Explanation {
+  id                 String            @id @default(uuid())
+  kuralId            Int
+  author             ExplanationAuthor
+  textTa             String?
+  status             ContentStatus     @default(AWAITING_AUTHORISED_IMPORT)
+  sourceName         String?
+  sourceUrl          String
+  licenseName        String?
+  licenseUrl         String?
+  attributionText    String?
+  shareAlikeRequired Boolean           @default(false)
+  headerRetained     Boolean           @default(false)
+  rightsVerified     Boolean           @default(false)
+  licenseNote        String?
+  importedAt         DateTime?
+  updatedAt          DateTime          @updatedAt
+
+  kural Kural @relation(fields: [kuralId], references: [id], onDelete: Cascade)
+
+  @@unique([kuralId, author])
+  @@index([author])
+  @@index([status])
+  @@map("explanations")
+}
+
+model ContentImportLog {
+  id                   String   @id @default(uuid())
+  sourceDescription    String
+  rightsAttestation    String
+  importedBy           String
+  mode                 String
+  kuralsImported       Int      @default(0)
+  explanationsImported Int      @default(0)
+  validationPassed     Boolean  @default(false)
+  reportJson           Json
+  createdAt            DateTime @default(now())
+
+  @@map("content_import_logs")
+}
+
+model DailyAssignment {
+  id           String   @id @default(uuid())
+  userId       String
+  kuralId      Int
+  dayNumber    Int
+  assignedDate DateTime @db.Date
+  timezone     String
+  createdAt    DateTime @default(now())
+
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kural      Kural              @relation(fields: [kuralId], references: [id], onDelete: Restrict)
+  completion ReadingCompletion?
+
+  @@unique([userId, assignedDate])
+  @@unique([userId, dayNumber])
+  @@index([userId, assignedDate])
+  @@map("daily_assignments")
+}
+
+model ReadingCompletion {
+  id            String   @id @default(uuid())
+  userId        String
+  assignmentId  String   @unique
+  kuralId       Int
+  assignedDate  DateTime @db.Date
+  completedDate DateTime @db.Date
+  completedAt   DateTime @default(now())
+  wasOnTime     Boolean
+
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignment DailyAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  kural      Kural           @relation(fields: [kuralId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, assignmentId])
+  @@index([userId, completedDate])
+  @@index([userId, assignedDate])
+  @@map("reading_completions")
+}
+
+model ReadingStreak {
+  userId                    String    @id
+  currentStreak             Int       @default(0)
+  longestStreak             Int       @default(0)
+  lastCompletedAssignedDate DateTime? @db.Date
+  totalCompleted            Int       @default(0)
+  updatedAt                 DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reading_streaks")
+}
+
+model ReadingCircle {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  ownerId     String
+  startDate   DateTime @db.Date
+  timezone    String   @default("Asia/Kolkata")
+  maxMembers  Int      @default(10)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner            User                        @relation("CircleOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members          CircleMember[]
+  invitations      CircleInvitation[]
+  dailyAssignments CircleDailyAssignment[]
+  memberSnapshots  CircleDailyMemberSnapshot[]
+  completions      CircleDailyCompletion[]
+  streak           CircleStreak?
+
+  @@index([ownerId])
+  @@map("reading_circles")
+}
+
+model CircleMember {
+  id       String             @id @default(uuid())
+  circleId String
+  userId   String
+  role     CircleRole         @default(MEMBER)
+  status   CircleMemberStatus @default(ACTIVE)
+  joinedAt DateTime           @default(now())
+  leftAt   DateTime?
+
+  circle ReadingCircle @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([circleId, userId])
+  @@index([circleId, status])
+  @@index([userId, status])
+  @@map("circle_members")
+}
+
+model CircleInvitation {
+  id          String    @id @default(uuid())
+  circleId    String
+  tokenHash   String    @unique
+  codeHint    String
+  createdById String?
+  expiresAt   DateTime
+  maxUses     Int       @default(10)
+  useCount    Int       @default(0)
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  circle    ReadingCircle @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  createdBy User?         @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([circleId])
+  @@index([expiresAt])
+  @@map("circle_invitations")
+}
+
+model CircleDailyAssignment {
+  id           String   @id @default(uuid())
+  circleId     String
+  kuralId      Int
+  dayNumber    Int
+  assignedDate DateTime @db.Date
+  timezone     String
+  createdAt    DateTime @default(now())
+
+  circle          ReadingCircle               @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  kural           Kural                       @relation(fields: [kuralId], references: [id], onDelete: Restrict)
+  memberSnapshots CircleDailyMemberSnapshot[]
+  completions     CircleDailyCompletion[]
+
+  @@unique([circleId, assignedDate])
+  @@unique([circleId, dayNumber])
+  @@index([circleId, assignedDate])
+  @@map("circle_daily_assignments")
+}
+
+/// Deterministic daily snapshot of members eligible for a circle's assigned Kural.
+/// Protects historical progress & streaks from retroactive membership changes.
+model CircleDailyMemberSnapshot {
+  id               String   @id @default(uuid())
+  assignmentId     String
+  circleId         String
+  userId           String?
+  snapshotUsername String
+  assignedDate     DateTime @db.Date
+  snapshotAt       DateTime @default(now())
+
+  assignment CircleDailyAssignment  @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  circle     ReadingCircle          @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  user       User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  completion CircleDailyCompletion?
+
+  @@unique([assignmentId, userId])
+  @@index([circleId, assignedDate])
+  @@index([userId, circleId])
+  @@map("circle_daily_member_snapshots")
+}
+
+model CircleDailyCompletion {
+  id            String   @id @default(uuid())
+  assignmentId  String
+  snapshotId    String   @unique
+  circleId      String
+  userId        String?
+  kuralId       Int
+  assignedDate  DateTime @db.Date
+  completedDate DateTime @db.Date
+  completedAt   DateTime @default(now())
+  wasOnTime     Boolean
+
+  assignment CircleDailyAssignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  snapshot   CircleDailyMemberSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  circle     ReadingCircle             @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  user       User?                     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  kural      Kural                     @relation(fields: [kuralId], references: [id], onDelete: Restrict)
+
+  @@unique([assignmentId, userId])
+  @@index([circleId, assignedDate])
+  @@index([userId, circleId])
+  @@map("circle_daily_completions")
+}
+
+model CircleStreak {
+  circleId                  String    @id
+  currentStreak             Int       @default(0)
+  longestStreak             Int       @default(0)
+  lastCompletedAssignedDate DateTime? @db.Date
+  totalPerfectDays          Int       @default(0)
+  updatedAt                 DateTime  @updatedAt
+
+  circle ReadingCircle @relation(fields: [circleId], references: [id], onDelete: Cascade)
+
+  @@map("circle_streaks")
+}

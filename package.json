@@ -1,0 +1,23 @@
+{
+  "name": "thirukkural-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thirukkural Digital Reading Companion — One Kural. Every Day. Read Together. Grow Together.",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "db:generate": "npm --prefix backend run db:generate",
+    "db:validate": "npm --prefix backend run db:validate",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:seed": "npm --prefix backend run db:seed",
+    "content:validate": "npm --prefix backend run content:validate",
+    "content:verify": "npm --prefix backend run content:verify",
+    "content:import": "npm --prefix backend run content:import"
+  }
+}
