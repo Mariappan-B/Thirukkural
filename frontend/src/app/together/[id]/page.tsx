@@ -28,7 +28,8 @@ import {
   OolaichuvadiPage,
   PalmLeafCard,
   ReadingProgress,
-  SignInPrompt
+  SignInPrompt,
+  VoiceRoom
 } from '@/components/oolaichuvadi';
 
 export default function CircleDetailPage() {
@@ -43,6 +44,7 @@ export default function CircleDetailPage() {
   const [invitations, setInvitations] = useState<CircleInvitationSummary[]>([]);
   const [newlyCreatedCode, setNewlyCreatedCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [inviteUsername, setInviteUsername] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,14 +103,19 @@ export default function CircleDetailPage() {
     setCreatingInvite(true);
     setActionError(null);
     try {
+      const notifyUsername = inviteUsername.trim();
       const res = await apiFetch<{ invitation: { inviteCode: string } }>(
         `/api/circles/${circleId}/invitations`,
         {
           method: 'POST',
-          body: JSON.stringify({ expiresInHours: 168 })
+          body: JSON.stringify({
+            expiresInHours: 168,
+            ...(notifyUsername ? { inviteUsername: notifyUsername } : {})
+          })
         }
       );
       setNewlyCreatedCode(res.invitation.inviteCode);
+      setInviteUsername('');
       setCopied(false);
       await loadCircle();
     } catch (err) {
@@ -288,6 +295,9 @@ export default function CircleDetailPage() {
             />
           ) : null}
 
+          {/* Private circle live voice room (active members only) */}
+          <VoiceRoom circleId={circle.id} />
+
           {/* Two column layout: Members + Pending */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <PalmLeafCard variant="card" className="space-y-4">
@@ -433,6 +443,22 @@ export default function CircleDetailPage() {
                   {t("Generate Invite Code")}
                 </button>
               </div>
+
+              <label className="flex flex-col gap-1 text-xs font-medium text-manuscript-ink sm:max-w-sm">
+                {t("Notify a reader (optional)")}
+                <input
+                  type="text"
+                  value={inviteUsername}
+                  onChange={(event) => setInviteUsername(event.target.value)}
+                  maxLength={32}
+                  autoComplete="off"
+                  placeholder={t("Username")}
+                  className="rounded-sm border border-manuscript-border bg-manuscript-surface px-3 py-2 text-sm text-manuscript-ink"
+                />
+                <span className="font-normal text-[11px] text-manuscript-muted leading-relaxed">
+                  {t("If this username belongs to a registered reader, they will receive an invitation notification in their notification centre. The invite code is never included.")}
+                </span>
+              </label>
 
               {newlyCreatedCode ? (
                 <div className="rounded-sm border border-manuscript-accent bg-manuscript-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

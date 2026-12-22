@@ -6,6 +6,8 @@ export { ManuscriptDivider } from './ManuscriptDivider';
 export { DailyReadingCard } from './DailyReadingCard';
 export { ReadingCircleCard } from './ReadingCircleCard';
 export { StreakCalendar } from './StreakCalendar';
+export { VoiceRoom } from './VoiceRoom';
+export { NotificationBell } from './NotificationBell';
 export { ReadingProgress } from './ReadingProgress';
 export { TamilHeading, TamilLabel, TamilBody } from './TamilTypography';
 export { ManuscriptLoading, ManuscriptError, ManuscriptEmpty, SignInPrompt } from './States';

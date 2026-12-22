@@ -50,6 +50,25 @@ export function createReadingRouter(
   );
 
   router.get(
+    '/readings/calendar',
+    requireAuth,
+    validateQuery(
+      z.object({
+        month: z
+          .string()
+          .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Month must be in YYYY-MM format.')
+          .optional()
+      })
+    ),
+    asyncHandler(async (req, res) => {
+      const authReq = req as RequestWithAuth;
+      const query = (req as Request & { validatedQuery: { month?: string } }).validatedQuery;
+      const calendar = await readingService.getReadingCalendar(authReq.authUser!.id, query.month);
+      res.status(200).json(calendar);
+    })
+  );
+
+  router.get(
     '/readings/pending',
     requireAuth,
     asyncHandler(async (req, res) => {

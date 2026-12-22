@@ -287,6 +287,247 @@ export interface CircleInvitationSummary {
   createdAt: string;
 }
 
+export type ChapterJourneyStatus = 'COMPLETED' | 'CURRENT' | 'AVAILABLE' | 'LOCKED';
+
+export interface JourneyChapterNode {
+  number: number;
+  sectionId: number;
+  nameTa: string;
+  nameEn: string;
+  startKural: number;
+  endKural: number;
+  totalKurals: number;
+  completedKurals: number;
+  remainingKurals: number;
+  progressPercent: number;
+  status: ChapterJourneyStatus;
+  isAssigned: boolean;
+  unlocksOn: string | null;
+  completedDate: string | null;
+}
+
+export interface JourneySection {
+  id: number;
+  code: string;
+  nameTa: string;
+  nameEn: string;
+  chapterCount: number;
+  kuralCount: number;
+  startKural: number;
+  endKural: number;
+  startChapter: number | null;
+  endChapter: number | null;
+  completedChapters: number;
+  completedKurals: number;
+  totalKurals: number;
+  progressPercent: number;
+  status: ChapterJourneyStatus;
+  currentChapterNumber: number | null;
+}
+
+export interface JourneyResponse {
+  todayDate: string;
+  timezone: string;
+  journeyStartDate: string;
+  journeyEnded: boolean;
+  totalSections: number;
+  totalChapters: number;
+  totalKurals: number;
+  completedChapters: number;
+  completedKurals: number;
+  remainingKurals: number;
+  progressPercent: number;
+  todayKuralNumber: number | null;
+  todayCompleted: boolean;
+  todayChapterNumber: number | null;
+  currentChapterNumber: number | null;
+  nextUnlockChapterNumber: number | null;
+  nextUnlockDate: string | null;
+  chapters: JourneyChapterNode[];
+  sections: JourneySection[];
+  streak: {
+    currentStreak: number;
+    longestStreak: number;
+    todayCompleted: boolean;
+    pendingCount: number;
+  };
+}
+
+export interface ChapterKuralItem extends KuralItem {
+  reading: {
+    assignmentId: string | null;
+    assignedDate: string | null;
+    isAssigned: boolean;
+    isToday: boolean;
+    completed: boolean;
+    completedDate: string | null;
+    completedAt: string | null;
+    wasOnTime: boolean | null;
+    canComplete: boolean;
+  };
+}
+
+export interface ChapterJourneyResponse {
+  chapter: {
+    number: number;
+    nameTa: string;
+    nameEn: string;
+    startKural: number;
+    endKural: number;
+    totalKurals: number;
+    completedKurals: number;
+    remainingKurals: number;
+    progressPercent: number;
+    status: ChapterJourneyStatus;
+    isAssigned: boolean;
+    unlocksOn: string | null;
+    completedDate: string | null;
+    section: {
+      id: number;
+      code: string;
+      nameTa: string;
+      nameEn: string;
+    } | null;
+  };
+  todayDate: string;
+  timezone: string;
+  todayKuralNumber: number | null;
+  todayChapterNumber: number | null;
+  kurals: ChapterKuralItem[];
+}
+
+export type ReadingCalendarDayStatus =
+  | 'COMPLETED_ON_TIME'
+  | 'COMPLETED_LATE'
+  | 'TODAY_PENDING'
+  | 'MISSED'
+  | 'FUTURE'
+  | 'BEFORE_JOURNEY'
+  | 'NO_ASSIGNMENT';
+
+export interface ReadingCalendarDay {
+  date: string;
+  status: ReadingCalendarDayStatus;
+  isToday: boolean;
+  isFuture: boolean;
+  kuralNumber: number | null;
+  assignmentId: string | null;
+  dayNumber: number | null;
+  assignedDate: string;
+  completedDate: string | null;
+  completedAt: string | null;
+  wasOnTime: boolean | null;
+  line1Ta: string | null;
+  line2Ta: string | null;
+  contentStatus: ContentStatus | null;
+  chapter: { number: number; nameTa: string; nameEn: string } | null;
+  section: { nameTa: string; nameEn: string } | null;
+}
+
+export interface ReadingCalendarResponse {
+  month: string;
+  todayDate: string;
+  timezone: string;
+  journeyStartDate: string;
+  journeyEnded: boolean;
+  days: ReadingCalendarDay[];
+  stats: {
+    currentStreak: number;
+    longestStreak: number;
+    totalCompletedDays: number;
+    totalMissedDays: number;
+    totalAssignedDays: number;
+    onTimeDaysCompleted: number;
+    lastCompletedAssignedDate: string | null;
+    monthlyCompletedDays: number;
+    monthlyScheduledDays: number;
+    monthlyCompletionPercent: number;
+    overallConsistencyPercent: number;
+    totalCompleted: number;
+  };
+}
+
+export type NotificationType =
+  | 'DAILY_REMINDER'
+  | 'INCOMPLETE_REMINDER'
+  | 'STREAK_AT_RISK'
+  | 'READING_COMPLETED'
+  | 'MILESTONE_ACHIEVED'
+  | 'CIRCLE_INVITATION'
+  | 'GROUP_PROGRESS_UPDATE';
+
+export interface NotificationItem {
+  id: string;
+  type: NotificationType;
+  titleKey: string;
+  bodyKey: string;
+  params: Record<string, string | number> | null;
+  linkPath: string | null;
+  localDate: string | null;
+  readAt: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationListResponse {
+  items: NotificationItem[];
+  unreadCount: number;
+}
+
+export interface NotificationPreferences {
+  dailyReminderEnabled: boolean;
+  reminderTime: string;
+  timezone: string;
+  secondReminderEnabled: boolean;
+  streakAtRiskEnabled: boolean;
+  completionNotificationsEnabled: boolean;
+  milestoneNotificationsEnabled: boolean;
+  invitationNotificationsEnabled: boolean;
+  groupUpdatesEnabled: boolean;
+  pushEnabled: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  pushConfigured: boolean;
+  pushSubscriptionCount: number;
+}
+
+export interface PushPublicConfig {
+  enabled: boolean;
+  publicKey: string | null;
+}
+
+export type VoiceConnectionState =
+  | 'idle'
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'disconnected'
+  | 'error';
+
+export interface VoiceStatusResponse {
+  configured: boolean;
+  provider: 'livekit';
+  recordingEnabled: false;
+  circleId: string;
+  roomName: string | null;
+}
+
+export interface VoiceTokenResponse {
+  configured: true;
+  provider: 'livekit';
+  url: string;
+  roomName: string;
+  token: string;
+  identity: string;
+  displayName: string;
+  expiresAt: string;
+  ttlSeconds: number;
+  canPublish: boolean;
+  canSubscribe: boolean;
+  recordingEnabled: false;
+}
+
 export interface ValidationSummary {
   isComplete: boolean;
   isStructurallyValid: boolean;

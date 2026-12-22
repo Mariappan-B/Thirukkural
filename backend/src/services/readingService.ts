@@ -11,8 +11,13 @@ import {
 import { AppError, isPrismaUniqueError } from '../lib/errors.js';
 import { computeStreak } from '../lib/streak.js';
 import { KURAL_INCLUDE, formatKural } from './kuralService.js';
+import type { NotificationService } from './notificationService.js';
 
-export function createReadingService(prisma: PrismaClient, clock: () => Date) {
+export function createReadingService(
+  prisma: PrismaClient,
+  clock: () => Date,
+  notifications?: NotificationService
+) {
   /**
    * Idempotently ensures every sequential daily assignment from Day 1 up to
    * min(elapsedDaysSinceStart, 1330) exists for the user in their configured timezone.
@@ -266,6 +271,19 @@ export function createReadingService(prisma: PrismaClient, clock: () => Date) {
 
     const streak = await recalculateAndPersistStreak(userId, todayStr);
 
+    if (notifications) {
+      await notifications
+        .handleReadingCompleted({
+          userId,
+          assignmentId: assignment.id,
+          kuralNumber: assignment.kuralId,
+          assignedDate: assignedDateStr,
+          localDate: todayStr,
+          streak
+        })
+        .catch(() => undefined);
+    }
+
     return {
       completion: {
         id: completion.id,
@@ -431,12 +449,160 @@ export function createReadingService(prisma: PrismaClient, clock: () => Date) {
     };
   }
 
+  /**
+   * Full month calendar for the visual reading calendar. Derives every cell from the
+   * user's persisted daily assignments and completion records — never from client state.
+   * Distinguishes assigned reading date, completion timestamp, current local date,
+   * missed readings, and recovered readings.
+   */
+  async function getReadingCalendar(userId: string, month?: string) {
+    const { user, todayStr, startStr, elapsedDays } = await syncUserAssignments(userId);
+    const targetMonth =
+      month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : getMonthPrefix(todayStr);
+
+    const [assignments, streak] = await Promise.all([
+      prisma.dailyAssignment.findMany({
+        where: { userId },
+        orderBy: { assignedDate: 'asc' },
+        include: {
+          completion: true,
+          kural: {
+            select: {
+              number: true,
+              line1Ta: true,
+              line2Ta: true,
+              contentStatus: true,
+              section: { select: { nameTa: true, nameEn: true } },
+              chapter: { select: { number: true, nameTa: true, nameEn: true } }
+            }
+          }
+        }
+      }),
+      recalculateAndPersistStreak(userId, todayStr)
+    ]);
+
+    const byDate = new Map<string, (typeof assignments)[number]>();
+    for (const a of assignments) {
+      byDate.set(dbDateToDateString(a.assignedDate), a);
+    }
+
+    const [year, monthNumber] = targetMonth.split('-').map(Number) as [number, number];
+    const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    const days = [];
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = `${targetMonth}-${String(day).padStart(2, '0')}`;
+      const assignment = byDate.get(date);
+      const isToday = date === todayStr;
+      const isFuture = date > todayStr;
+
+      if (assignment) {
+        const completion = assignment.completion;
+        let status: 'COMPLETED_ON_TIME' | 'COMPLETED_LATE' | 'TODAY_PENDING' | 'MISSED' | 'FUTURE';
+        if (completion) {
+          status = completion.wasOnTime ? 'COMPLETED_ON_TIME' : 'COMPLETED_LATE';
+        } else if (isToday) {
+          status = 'TODAY_PENDING';
+        } else if (isFuture) {
+          status = 'FUTURE';
+        } else {
+          status = 'MISSED';
+        }
+
+        days.push({
+          date,
+          status,
+          isToday,
+          isFuture,
+          kuralNumber: assignment.kural.number,
+          assignmentId: assignment.id,
+          dayNumber: assignment.dayNumber,
+          assignedDate: date,
+          completedDate: completion ? dbDateToDateString(completion.completedDate) : null,
+          completedAt: completion ? completion.completedAt.toISOString() : null,
+          wasOnTime: completion?.wasOnTime ?? null,
+          line1Ta: assignment.kural.line1Ta,
+          line2Ta: assignment.kural.line2Ta,
+          contentStatus: assignment.kural.contentStatus,
+          chapter: assignment.kural.chapter,
+          section: assignment.kural.section
+        });
+        continue;
+      }
+
+      let status: 'FUTURE' | 'BEFORE_JOURNEY' | 'NO_ASSIGNMENT';
+      if (isFuture) status = 'FUTURE';
+      else if (date < startStr) status = 'BEFORE_JOURNEY';
+      else status = 'NO_ASSIGNMENT';
+
+      days.push({
+        date,
+        status,
+        isToday,
+        isFuture,
+        kuralNumber: null,
+        assignmentId: null,
+        dayNumber: null,
+        assignedDate: date,
+        completedDate: null,
+        completedAt: null,
+        wasOnTime: null,
+        line1Ta: null,
+        line2Ta: null,
+        contentStatus: null,
+        chapter: null,
+        section: null
+      });
+    }
+
+    const totalCompletedDays = assignments.filter((a) => Boolean(a.completion)).length;
+    const totalMissedDays = assignments.filter((a) => {
+      const assignedDate = dbDateToDateString(a.assignedDate);
+      return !a.completion && assignedDate < todayStr;
+    }).length;
+    const totalAssignedDays = assignments.length;
+    const monthScheduledDays = days.filter((d) => d.assignmentId !== null && d.date <= todayStr).length;
+    const monthCompletedDays = days.filter(
+      (d) => d.status === 'COMPLETED_ON_TIME' || d.status === 'COMPLETED_LATE'
+    ).length;
+
+    const round1 = (value: number) => Math.round(value * 1000) / 10;
+
+    return {
+      month: targetMonth,
+      todayDate: todayStr,
+      timezone: user.timezone,
+      journeyStartDate: startStr,
+      journeyEnded: elapsedDays > TOTAL_KURALS,
+      days,
+      stats: {
+        currentStreak: streak.currentStreak,
+        longestStreak: streak.longestStreak,
+        totalCompletedDays,
+        totalMissedDays,
+        totalAssignedDays,
+        onTimeDaysCompleted: streak.onTimeDaysCompleted,
+        lastCompletedAssignedDate: streak.lastCompletedAssignedDate,
+        monthlyCompletedDays: monthCompletedDays,
+        monthlyScheduledDays: monthScheduledDays,
+        monthlyCompletionPercent: monthScheduledDays
+          ? round1(monthCompletedDays / monthScheduledDays)
+          : 0,
+        overallConsistencyPercent: totalAssignedDays
+          ? round1(totalCompletedDays / totalAssignedDays)
+          : 0,
+        totalCompleted: streak.totalCompleted
+      }
+    };
+  }
+
   return {
     syncUserAssignments,
     getTodayReading,
     completeReading,
     getPendingReadings,
     getStreakSummary,
-    getReadingHistory
+    getReadingHistory,
+    getReadingCalendar
   };
 }

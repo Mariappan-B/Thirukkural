@@ -10,13 +10,16 @@ import {
   CalendarClock,
   Flame,
   Home,
+  Map as MapIcon,
   User,
   Users
 } from 'lucide-react';
+import { NotificationBell } from './NotificationBell';
 import { useAuth } from '@/lib/auth-context';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home', labelTa: 'இன்று', icon: Home },
+  { href: '/journey', label: 'Journey', labelTa: 'பயணம்', icon: MapIcon },
   { href: '/library', label: 'Library', labelTa: 'நூலகம்', icon: BookOpen },
   { href: '/together', label: 'Together', labelTa: 'குழுக்கள்', icon: Users },
   { href: '/streak', label: 'Streak', labelTa: 'தொடர்ச்சி', icon: Flame },
@@ -87,6 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onChange={e => { if (isLanguage(e.target.value)) void setLanguage(e.target.value); }}>
               {languages.map(lang => <option key={lang} value={lang}>{({ta: 'தமிழ்', en: 'English', tl: 'Tanglish'})[lang]}</option>)}
             </select>
+            <NotificationBell />
             {!loading && !user ? (
               <>
                 <Link
@@ -136,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label={t("Mobile navigation")}
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-manuscript-border bg-manuscript-card/98"
       >
-        <div className="grid grid-cols-6 min-h-16">
+        <div className="grid grid-cols-7 min-h-16">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
             const Icon = item.icon;
@@ -145,7 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] leading-none transition-colors ${
+                className={`flex flex-col items-center justify-center gap-0.5 text-[9px] px-0.5 leading-none transition-colors ${
                   active
                     ? 'text-manuscript-dark font-semibold bg-manuscript-surface/60 border-t-2 border-manuscript-accent'
                     : 'text-manuscript-muted border-t-2 border-transparent'

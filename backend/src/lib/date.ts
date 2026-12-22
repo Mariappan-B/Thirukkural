@@ -75,6 +75,49 @@ export function addCalendarDays(dateStr: string, days: number): string {
 }
 
 /**
+ * Returns the local 24-hour clock time as HH:mm for the given instant in the timezone.
+ */
+export function getLocalTimeHHmm(instant: Date, timezone: string = DEFAULT_TIMEZONE): string {
+  const tz = isValidTimezone(timezone) ? timezone : DEFAULT_TIMEZONE;
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  });
+  const parts = formatter.formatToParts(instant);
+  const hour = parts.find((p) => p.type === 'hour')?.value ?? '00';
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
+  return `${hour}:${minute}`;
+}
+
+/**
+ * Converts an HH:mm string to minutes since local midnight. Returns null when invalid.
+ */
+export function parseHhMm(value: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+/**
+ * True when localTime (HH:mm) falls inside quiet hours. Supports windows crossing midnight.
+ */
+export function isWithinQuietHours(
+  localTime: string,
+  quietStart: string,
+  quietEnd: string
+): boolean {
+  const current = parseHhMm(localTime);
+  const start = parseHhMm(quietStart);
+  const end = parseHhMm(quietEnd);
+  if (current === null || start === null || end === null) return false;
+  if (start === end) return false;
+  if (start < end) return current >= start && current < end;
+  return current >= start || current < end;
+}
+
+/**
  * Returns the YYYY-MM month string for a YYYY-MM-DD date string.
  */
 export function getMonthPrefix(dateStr: string): string {

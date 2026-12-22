@@ -125,3 +125,40 @@ Runs:
 
 - **Backend + PostgreSQL (Railway)**: Connect `backend/` directory using the provided `Dockerfile` and `railway.json`. Attach a Railway PostgreSQL plugin and set `DATABASE_URL`, `CORS_ORIGINS`, `NODE_ENV=production`, `COOKIE_SECURE=true`, `DEFAULT_TIMEZONE=Asia/Kolkata`.
 - **Frontend (Vercel)**: Connect `frontend/` directory using `vercel.json`. Set `API_PROXY_TARGET` to your Railway backend URL so `/api/*` requests stay same-origin for secure HTTP-only session cookies.
+
+---
+
+## Learning Journey, Voice, Calendar & Notifications
+
+### Learning journey and chapter view
+- `/journey` renders the 133 chapters in 3 sections (`அறத்துப்பால்`, `பொருட்பால்`, `காமத்துப்பால்`) from `GET /api/journey`. Node states (`COMPLETED`, `CURRENT`, `AVAILABLE`, `LOCKED`) are derived only from persisted daily assignments and completions.
+- `/journey/[chapter]` shows a chapter's 10 Kurals, authorised commentary slots (or the existing "pending import" marker), and chapter progress. Kurals can be marked read through the existing `POST /api/readings/complete`; unassigned future Kurals stay readable but cannot be completed early.
+
+### Visual reading calendar
+- `/streak` uses `GET /api/readings/calendar?month=YYYY-MM`. Day states come from persisted assignments/completions in the reader's timezone (default `Asia/Kolkata`): completed on time, recovered late, today pending, missed, future, before journey, or no assignment.
+- Missed readings are recovered through the existing completion endpoint. Historical completion timestamps are never rewritten. Stats include current/longest streak, total completed/missed days, monthly completion percentage, and overall consistency.
+
+### Private-circle voice rooms (LiveKit SFU)
+- Voice status and tokens are issued by authenticated backend endpoints: `GET /api/circles/:id/voice/status` and `POST /api/circles/:id/voice/token`. Only active circle members pass the backend membership check; the browser receives a short-lived scoped JWT and never sees the LiveKit API secret.
+- Audio uses LiveKit's managed SFU (`livekit-server-sdk` + `livekit-client`). Recording is disabled and the app stores no audio. The UI handles microphone denial, mute/unmute, leave, reconnect, and unmount cleanup.
+- Configure in `backend/.env`: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, optional `LIVEKIT_TOKEN_TTL_SECONDS` (default 900) and `LIVEKIT_ROOM_PREFIX`. When credentials are absent, the UI shows that voice is not configured and the token endpoint returns `503 VOICE_NOT_CONFIGURED`; it never fakes a connection.
+- Production WebRTC requires HTTPS and must reach the LiveKit server's WebSocket port; the browser also needs microphone permission from the user gesture.
+
+### Smart reminders and notifications
+- In-app notification centre: `/notifications` (bell with unread count in the app header). Users can configure reminder time, IANA timezone, quiet hours, per-type toggles, and browser push permission; notifications can be marked read individually or all at once.
+- Seven types are supported: `DAILY_REMINDER`, `INCOMPLETE_REMINDER` (follow-up), `STREAK_AT_RISK`, `READING_COMPLETED`, `MILESTONE_ACHIEVED`, `CIRCLE_INVITATION`, and `GROUP_PROGRESS_UPDATE`. Copy is stored as static dictionary keys and localized in Tamil, English and Tanglish using the existing dictionary; no machine translation or Kural/commentary text is generated.
+- Reminders are derived from the current day's assignment in each reader's local timezone and skipped when today is already complete, outside the reminder window, or inside quiet hours. Unique `(userId, dedupe_key)` constraints prevent duplicates. Completing a day removes unread reminder entries for that day; missed days do not generate repeated reminders. Invalid push subscriptions (404/410 or repeated failures) are removed automatically.
+- **Web Push (optional)**: Generate VAPID keys with `npx web-push generate-vapid-keys` and set `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY`, and `WEB_PUSH_VAPID_SUBJECT` in `backend/.env`. The service worker is served from `frontend/public/sw.js`. When keys are absent, in-app notifications still work and the push panel honestly shows "not configured". HTTPS is required in production.
+- **Scheduling on Railway**: Set `REMINDER_SCHEDULER_ENABLED=true` to run the in-process interval scheduler (`REMINDER_SCHEDULER_INTERVAL_MS`, default 60s). For platforms that sleep or to run from an external cron, also set `REMINDER_CRON_SECRET` and call `POST /api/internal/reminders/run` with header `x-cron-secret: <secret>` (for example every 5 minutes). The trigger returns `503` when no secret is configured and `401` for an invalid secret. Scheduling never depends on a reader keeping a browser tab open.
+
+### Verification commands
+
+```bash
+npm run db:validate
+npm --prefix backend run build
+npm --prefix backend test
+npm --prefix frontend run typecheck
+npm --prefix frontend run lint
+npm --prefix frontend test
+npm --prefix frontend run build
+```

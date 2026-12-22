@@ -21,7 +21,29 @@ const envSchema = z.object({
   INVITE_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
   INVITE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   DEFAULT_CIRCLE_MAX_MEMBERS: z.coerce.number().int().min(2).max(50).default(10),
-  INVITE_DEFAULT_EXPIRY_HOURS: z.coerce.number().int().min(1).max(24 * 90).default(168)
+  INVITE_DEFAULT_EXPIRY_HOURS: z.coerce.number().int().min(1).max(24 * 90).default(168),
+
+  // LiveKit voice rooms (optional; voice endpoints return 503 when unset)
+  LIVEKIT_URL: z.string().trim().optional().default(''),
+  LIVEKIT_API_KEY: z.string().trim().optional().default(''),
+  LIVEKIT_API_SECRET: z.string().trim().optional().default(''),
+  LIVEKIT_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(6 * 60 * 60).default(900),
+  LIVEKIT_ROOM_PREFIX: z.string().trim().min(1).max(40).default('circle-voice'),
+
+  // Web Push (optional; in-app notifications still work when unset)
+  WEB_PUSH_VAPID_PUBLIC_KEY: z.string().trim().optional().default(''),
+  WEB_PUSH_VAPID_PRIVATE_KEY: z.string().trim().optional().default(''),
+  WEB_PUSH_VAPID_SUBJECT: z.string().trim().optional().default('mailto:reminders@thirukkural.local'),
+
+  // Reminder scheduler
+  REMINDER_SCHEDULER_ENABLED: z
+    .enum(['true', 'false'])
+    .optional()
+    .default('true'),
+  REMINDER_SCHEDULER_INTERVAL_MS: z.coerce.number().int().min(15000).max(60 * 60 * 1000).default(60_000),
+  REMINDER_DISPATCH_WINDOW_MINUTES: z.coerce.number().int().min(1).max(180).default(15),
+  REMINDER_FOLLOWUP_DELAY_MINUTES: z.coerce.number().int().min(30).max(12 * 60).default(120),
+  REMINDER_CRON_SECRET: z.string().trim().optional().default('')
 });
 
 export type AppEnv = Omit<z.infer<typeof envSchema>, 'COOKIE_SECURE'> & {

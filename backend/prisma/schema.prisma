@@ -63,6 +63,9 @@ model User {
   createdInvitations    CircleInvitation[]          @relation("InvitationCreator")
   circleMemberSnapshots CircleDailyMemberSnapshot[]
   circleCompletions     CircleDailyCompletion[]
+  notificationPreference UserNotificationPreference?
+  notifications          Notification[]
+  pushSubscriptions      PushSubscription[]
 
   @@map("users")
 }
@@ -375,4 +378,84 @@ model CircleStreak {
   circle ReadingCircle @relation(fields: [circleId], references: [id], onDelete: Cascade)
 
   @@map("circle_streaks")
+}
+
+enum NotificationType {
+  DAILY_REMINDER
+  INCOMPLETE_REMINDER
+  STREAK_AT_RISK
+  READING_COMPLETED
+  MILESTONE_ACHIEVED
+  CIRCLE_INVITATION
+  GROUP_PROGRESS_UPDATE
+}
+
+/// Per-reader reminder and notification preferences. Times are stored as local HH:mm
+/// in the reader's chosen IANA timezone so delivery stays timezone-correct without
+/// storing derived scheduling rows.
+model UserNotificationPreference {
+  userId                          String   @id
+  dailyReminderEnabled            Boolean  @default(true) @map("daily_reminder_enabled")
+  reminderTime                    String   @default("20:00") @map("reminder_time")
+  timezone                        String   @default("Asia/Kolkata")
+  secondReminderEnabled           Boolean  @default(true) @map("second_reminder_enabled")
+  streakAtRiskEnabled             Boolean  @default(true) @map("streak_at_risk_enabled")
+  completionNotificationsEnabled  Boolean  @default(true) @map("completion_notifications_enabled")
+  milestoneNotificationsEnabled   Boolean  @default(true) @map("milestone_notifications_enabled")
+  invitationNotificationsEnabled  Boolean  @default(true) @map("invitation_notifications_enabled")
+  groupUpdatesEnabled             Boolean  @default(true) @map("group_updates_enabled")
+  pushEnabled                     Boolean  @default(true) @map("push_enabled")
+  quietHoursEnabled               Boolean  @default(true) @map("quiet_hours_enabled")
+  quietHoursStart                 String   @default("22:00") @map("quiet_hours_start")
+  quietHoursEnd                   String   @default("07:00") @map("quiet_hours_end")
+  createdAt                       DateTime @default(now()) @map("created_at")
+  updatedAt                       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_notification_preferences")
+}
+
+/// Web Push subscription issued by the browser. Endpoint is unique across devices
+/// and removed automatically when the push service reports it as gone/invalid.
+model PushSubscription {
+  id           String    @id @default(uuid())
+  userId       String
+  endpoint     String    @unique
+  p256dh       String
+  auth         String
+  userAgent    String?   @map("user_agent")
+  failureCount Int       @default(0) @map("failure_count")
+  lastUsedAt   DateTime? @map("last_used_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+/// In-app notification ledger. Text is stored as static i18n dictionary keys plus
+/// parameters so every entry renders in Tamil, English or Tanglish without runtime
+/// translation. dedupeKey guarantees at-most-once delivery per user and event.
+model Notification {
+  id         String           @id @default(uuid())
+  userId     String
+  type       NotificationType
+  titleKey   String           @map("title_key")
+  bodyKey    String           @map("body_key")
+  params     Json?
+  linkPath   String?          @map("link_path")
+  localDate  String?          @map("local_date")
+  dedupeKey  String           @map("dedupe_key")
+  readAt     DateTime?        @map("read_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([userId, localDate])
+  @@map("notifications")
 }

@@ -48,13 +48,33 @@ function matchesWhere(row: Row, where: Row | undefined): boolean {
       if ('lt' in cond) {
         if (!(val < cond.lt)) return false;
       }
+      if ('lte' in cond) {
+        if (!(val <= cond.lte)) return false;
+      }
+      if ('gt' in cond) {
+        if (!(val > cond.gt)) return false;
+      }
+      if ('in' in cond) {
+        if (!Array.isArray(cond.in) || !cond.in.some((item: any) => sameDate(val, item))) return false;
+      }
+      if ('notIn' in cond) {
+        if (Array.isArray(cond.notIn) && cond.notIn.some((item: any) => sameDate(val, item))) return false;
+      }
       if ('contains' in cond) {
         if (typeof val !== 'string' || !val.toLowerCase().includes(String(cond.contains).toLowerCase())) {
           return false;
         }
       }
       // Composite unique keys
-      if (!('not' in cond) && !('lt' in cond) && !('contains' in cond)) {
+      if (
+        !('not' in cond) &&
+        !('lt' in cond) &&
+        !('lte' in cond) &&
+        !('gt' in cond) &&
+        !('in' in cond) &&
+        !('notIn' in cond) &&
+        !('contains' in cond)
+      ) {
         if (!matchesWhere(row, cond)) return false;
       }
       continue;
@@ -126,7 +146,10 @@ export function createInMemoryPrisma(): PrismaClient {
     circleDailyAssignments: [] as Row[],
     circleDailyMemberSnapshots: [] as Row[],
     circleDailyCompletions: [] as Row[],
-    circleStreaks: [] as Row[]
+    circleStreaks: [] as Row[],
+    userNotificationPreferences: [] as Row[],
+    pushSubscriptions: [] as Row[],
+    notifications: [] as Row[]
   };
 
   for (let n = 1; n <= TOTAL_KURALS; n++) {
@@ -267,6 +290,17 @@ export function createInMemoryPrisma(): PrismaClient {
         const u = store.users.find((r) => matchesWhere(r, where));
         return u ? (select ? hydrateUser(u, select) : { ...u }) : null;
       },
+      findMany: async ({ where, include, select, orderBy }: any = {}) => {
+        const rows = sortRows(store.users.filter((r) => matchesWhere(r, where)), orderBy);
+        return rows.map((u) => {
+          const out = select ? hydrateUser(u, select) : { ...u };
+          if (include?.notificationPreference) {
+            out.notificationPreference =
+              store.userNotificationPreferences.find((p) => p.userId === u.id) ?? null;
+          }
+          return out;
+        });
+      },
       create: async ({ data }: any) => {
         if (store.users.some((u) => u.usernameNormalized === data.usernameNormalized)) {
           throw makeUniqueError();
@@ -301,6 +335,11 @@ export function createInMemoryPrisma(): PrismaClient {
         for (const comp of store.circleDailyCompletions) {
           if (comp.userId === u.id) comp.userId = null;
         }
+        store.userNotificationPreferences = store.userNotificationPreferences.filter(
+          (p) => p.userId !== u.id
+        );
+        store.pushSubscriptions = store.pushSubscriptions.filter((s) => s.userId !== u.id);
+        store.notifications = store.notifications.filter((n) => n.userId !== u.id);
         return { ...u };
       }
     },
@@ -723,6 +762,145 @@ export function createInMemoryPrisma(): PrismaClient {
         const row: Row = { updatedAt: new Date(), ...create };
         store.circleStreaks.push(row);
         return { ...row };
+      }
+    },
+
+    userNotificationPreference: {
+      findUnique: async ({ where }: any) => {
+        const p = store.userNotificationPreferences.find((r) => matchesWhere(r, where));
+        return p ? { ...p } : null;
+      },
+      create: async ({ data }: any) => {
+        if (store.userNotificationPreferences.some((p) => p.userId === data.userId)) {
+          throw makeUniqueError();
+        }
+        const now = new Date();
+        const row: Row = {
+          dailyReminderEnabled: true,
+          reminderTime: '20:00',
+          timezone: 'Asia/Kolkata',
+          secondReminderEnabled: true,
+          streakAtRiskEnabled: true,
+          completionNotificationsEnabled: true,
+          milestoneNotificationsEnabled: true,
+          invitationNotificationsEnabled: true,
+          groupUpdatesEnabled: true,
+          pushEnabled: true,
+          quietHoursEnabled: true,
+          quietHoursStart: '22:00',
+          quietHoursEnd: '07:00',
+          createdAt: now,
+          updatedAt: now,
+          ...data
+        };
+        store.userNotificationPreferences.push(row);
+        return { ...row };
+      },
+      update: async ({ where, data }: any) => {
+        const p = store.userNotificationPreferences.find((r) => matchesWhere(r, where));
+        if (!p) throw new Error('Notification preferences not found');
+        Object.assign(p, data, { updatedAt: new Date() });
+        return { ...p };
+      }
+    },
+
+    pushSubscription: {
+      count: async ({ where }: any = {}) =>
+        store.pushSubscriptions.filter((s) => matchesWhere(s, where)).length,
+      findUnique: async ({ where }: any) => {
+        const s = store.pushSubscriptions.find((r) => matchesWhere(r, where));
+        return s ? { ...s } : null;
+      },
+      findMany: async ({ where, orderBy }: any = {}) =>
+        sortRows(store.pushSubscriptions.filter((s) => matchesWhere(s, where)), orderBy).map((s) => ({
+          ...s
+        })),
+      create: async ({ data }: any) => {
+        if (store.pushSubscriptions.some((s) => s.endpoint === data.endpoint)) {
+          throw makeUniqueError();
+        }
+        const row: Row = {
+          id: crypto.randomUUID(),
+          failureCount: 0,
+          lastUsedAt: null,
+          createdAt: new Date(),
+          userAgent: null,
+          ...data
+        };
+        store.pushSubscriptions.push(row);
+        return { ...row };
+      },
+      update: async ({ where, data }: any) => {
+        const s = store.pushSubscriptions.find((r) => matchesWhere(r, where));
+        if (!s) throw new Error('Push subscription not found');
+        Object.assign(s, data);
+        return { ...s };
+      },
+      delete: async ({ where }: any) => {
+        const idx = store.pushSubscriptions.findIndex((r) => matchesWhere(r, where));
+        if (idx === -1) throw new Error('Push subscription not found');
+        const [removed] = store.pushSubscriptions.splice(idx, 1);
+        return removed;
+      },
+      deleteMany: async ({ where }: any) => {
+        const before = store.pushSubscriptions.length;
+        store.pushSubscriptions = store.pushSubscriptions.filter((s) => !matchesWhere(s, where));
+        return { count: before - store.pushSubscriptions.length };
+      }
+    },
+
+    notification: {
+      findMany: async ({ where, orderBy, skip = 0, take }: any = {}) => {
+        let rows = sortRows(store.notifications.filter((n) => matchesWhere(n, where)), orderBy);
+        if (take !== undefined) rows = rows.slice(skip, skip + take);
+        return rows.map((n) => ({ ...n }));
+      },
+      count: async ({ where }: any = {}) =>
+        store.notifications.filter((n) => matchesWhere(n, where)).length,
+      findFirst: async ({ where }: any) => {
+        const n = store.notifications.find((r) => matchesWhere(r, where));
+        return n ? { ...n } : null;
+      },
+      create: async ({ data }: any) => {
+        if (
+          store.notifications.some(
+            (n) => n.userId === data.userId && n.dedupeKey === data.dedupeKey
+          )
+        ) {
+          throw makeUniqueError();
+        }
+        const row: Row = {
+          id: crypto.randomUUID(),
+          readAt: null,
+          createdAt: new Date(),
+          params: null,
+          linkPath: null,
+          localDate: null,
+          ...data
+        };
+        store.notifications.push(row);
+        return { ...row };
+      },
+      update: async ({ where, data }: any) => {
+        const n = store.notifications.find((r) => matchesWhere(r, where));
+        if (!n) throw new Error('Notification not found');
+        Object.assign(n, data);
+        return { ...n };
+      },
+      updateMany: async ({ where, data }: any) => {
+        let count = 0;
+        for (const n of store.notifications) {
+          if (matchesWhere(n, where)) {
+            Object.assign(n, data);
+            count += 1;
+          }
+        }
+        return { count };
+      },
+      deleteMany: async ({ where }: any) => {
+        const before = store.notifications.length;
+        store.notifications = store.notifications.filter((n) => !matchesWhere(n, where));
+        return { count: before - store.notifications.length };
       }
     },
 

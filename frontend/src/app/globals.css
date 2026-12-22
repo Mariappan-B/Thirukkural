@@ -122,6 +122,21 @@ body {
   animation: leafFadeIn 220ms ease-out both;
 }
 
+/* Winding learning journey path */
+.journey-path {
+  --path-amplitude: clamp(1.5rem, 16vw, 7rem);
+}
+
+.journey-node {
+  transform: translateX(calc(var(--offset, 0) * var(--path-amplitude)));
+}
+
+@media (min-width: 640px) {
+  .journey-path {
+    --path-amplitude: clamp(4rem, 18vw, 11rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .leaf-enter {
     animation: none;

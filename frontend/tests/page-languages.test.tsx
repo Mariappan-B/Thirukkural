@@ -12,6 +12,9 @@ import Streak from '@/app/streak/page';
 import History from '@/app/history/page';
 import Together from '@/app/together/page';
 import Circle from '@/app/together/[id]/page';
+import Journey from '@/app/journey/page';
+import Chapter from '@/app/journey/[chapter]/page';
+import Notifications from '@/app/notifications/page';
 import NotFound from '@/app/not-found';
 import ErrorPage from '@/app/error';
 
@@ -36,7 +39,8 @@ afterEach(() => { cleanup(); localStorage.clear(); });
 it.each([
   ['home', Home], ['library', Library], ['Kural', Kural], ['login', Login],
   ['register', Register], ['profile', Profile], ['streak', Streak], ['history', History],
-  ['together', Together], ['circle', Circle], ['not found', NotFound]
+  ['together', Together], ['circle', Circle], ['journey', Journey], ['chapter', Chapter],
+  ['notifications', Notifications], ['not found', NotFound]
 ])('renders %s with each interface language', async (_name, Page) => {
   await act(async () => {
     render(<I18nProvider><Page/></I18nProvider>);

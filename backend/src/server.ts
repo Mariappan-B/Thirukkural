@@ -2,6 +2,7 @@ import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { prisma } from './config/prisma.js';
 import { createApp } from './app.js';
+import type { createReminderScheduler } from './services/reminderScheduler.js';
 
 const app = createApp({ prisma });
 
@@ -12,8 +13,19 @@ const server = app.listen(env.PORT, () => {
   );
 });
 
+let stopScheduler: (() => void) | null = null;
+if (env.REMINDER_SCHEDULER_ENABLED === 'true' && env.NODE_ENV !== 'test') {
+  const scheduler = app.locals.reminderScheduler as ReturnType<typeof createReminderScheduler>;
+  stopScheduler = scheduler.start(env.REMINDER_SCHEDULER_INTERVAL_MS);
+  logger.info(
+    { intervalMs: env.REMINDER_SCHEDULER_INTERVAL_MS },
+    'In-process reminder scheduler started'
+  );
+}
+
 async function shutdown(signal: string) {
   logger.info({ signal }, 'Shutting down server gracefully');
+  stopScheduler?.();
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

@@ -13,8 +13,13 @@ import {
 import { AppError, isPrismaUniqueError } from '../lib/errors.js';
 import { computeStreak, getCirclePerfectOnTimeDates } from '../lib/streak.js';
 import { KURAL_INCLUDE, formatKural } from './kuralService.js';
+import type { NotificationService } from './notificationService.js';
 
-export function createCircleService(prisma: PrismaClient, clock: () => Date) {
+export function createCircleService(
+  prisma: PrismaClient,
+  clock: () => Date,
+  notifications?: NotificationService
+) {
   /**
    * Ensures a circle has daily assignments up to min(elapsedDays, 1330),
    * and snapshots currently ACTIVE members onto newly created days.
@@ -491,7 +496,7 @@ export function createCircleService(prisma: PrismaClient, clock: () => Date) {
   async function createInvitation(
     circleId: string,
     userId: string,
-    input: { expiresInHours?: number; maxUses?: number }
+    input: { expiresInHours?: number; maxUses?: number; inviteUsername?: string }
   ) {
     const membership = await requireActiveMembership(circleId, userId);
     if (membership.role !== 'OWNER') {
@@ -520,6 +525,31 @@ export function createCircleService(prisma: PrismaClient, clock: () => Date) {
         useCount: 0
       }
     });
+
+    // Optionally notify a known registered reader that an invitation exists for them.
+    // The secret code itself is never placed in a notification.
+    if (notifications && input.inviteUsername) {
+      const target = await prisma.user.findUnique({
+        where: { usernameNormalized: input.inviteUsername.trim().toLowerCase() },
+        select: { id: true, timezone: true }
+      });
+      if (target && target.id !== userId) {
+        const inviter = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { username: true }
+        });
+        await notifications
+          .createCircleInvitationNotification({
+            invitedUserId: target.id,
+            inviterUsername: inviter?.username ?? '',
+            circleId,
+            circleName: circle.name,
+            invitationId: invitation.id,
+            localDate: getLocalDateString(now, target.timezone || circle.timezone)
+          })
+          .catch(() => undefined);
+      }
+    }
 
     return {
       id: invitation.id,
@@ -789,6 +819,37 @@ export function createCircleService(prisma: PrismaClient, clock: () => Date) {
 
     const streak = await recalculateCircleStreak(circleId, todayStr);
 
+    if (notifications) {
+      const snapshotInfo = await prisma.circleDailyAssignment.findFirst({
+        where: { id: assignment.id },
+        include: {
+          memberSnapshots: { select: { userId: true } },
+          completions: { select: { wasOnTime: true } }
+        }
+      });
+      const circle = await prisma.readingCircle.findUnique({
+        where: { id: circleId },
+        select: { id: true, name: true }
+      });
+      if (snapshotInfo && circle) {
+        const eligibleCount = snapshotInfo.memberSnapshots.length;
+        const onTimeCount = snapshotInfo.completions.filter((c: { wasOnTime: boolean }) => c.wasOnTime).length;
+        if (eligibleCount > 0 && onTimeCount >= eligibleCount) {
+          await notifications
+            .handleCirclePerfectDay({
+              circleId,
+              circleName: circle.name,
+              assignedDate: assignedDateStr,
+              kuralNumber: assignment.kuralId,
+              memberUserIds: snapshotInfo.memberSnapshots
+                .map((s: { userId: string | null }) => s.userId)
+                .filter((id: string | null): id is string => Boolean(id))
+            })
+            .catch(() => undefined);
+        }
+      }
+    }
+
     return {
       completion: {
         id: completion.id,
@@ -971,6 +1032,7 @@ export function createCircleService(prisma: PrismaClient, clock: () => Date) {
   }
 
   return {
+    requireActiveMembership,
     createCircle,
     listUserCircles,
     getCircleDetail,

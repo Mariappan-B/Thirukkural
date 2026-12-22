@@ -20,10 +20,30 @@ import { createKuralRouter } from './routes/kuralRoutes.js';
 import { createReadingRouter } from './routes/readingRoutes.js';
 import { createCircleRouter } from './routes/circleRoutes.js';
 import { createHealthRouter } from './routes/healthRoutes.js';
+import { createJourneyRouter } from './routes/journeyRoutes.js';
+import { createJourneyService } from './services/journeyService.js';
+import {
+  createNotificationService,
+  type PushConfig,
+  type PushSender
+} from './services/notificationService.js';
+import { createReminderScheduler } from './services/reminderScheduler.js';
+import {
+  createInternalRouter,
+  createNotificationRouter
+} from './routes/notificationRoutes.js';
+import { createVoiceRouter } from './routes/voiceRoutes.js';
+import { createVoiceService, type VoiceConfig } from './services/voiceService.js';
 
 export interface AppDependencies {
   prisma?: PrismaClient;
   clock?: () => Date;
+  pushConfig?: PushConfig | null;
+  pushSender?: PushSender;
+  voiceConfig?: VoiceConfig | null;
+  reminderCronSecret?: string;
+  reminderWindowMinutes?: number;
+  reminderFollowupDelayMinutes?: number;
 }
 
 export function createApp(deps: AppDependencies = {}) {
@@ -69,14 +89,39 @@ export function createApp(deps: AppDependencies = {}) {
   const authMiddleware = createAuthMiddleware(prisma, clock);
   const authService = createAuthService(prisma, clock);
   const kuralService = createKuralService(prisma);
-  const readingService = createReadingService(prisma, clock);
-  const circleService = createCircleService(prisma, clock);
+  const notificationService = createNotificationService(prisma, clock, {
+    pushConfig: deps.pushConfig,
+    pushSender: deps.pushSender
+  });
+  const readingService = createReadingService(prisma, clock, notificationService);
+  const circleService = createCircleService(prisma, clock, notificationService);
+  const journeyService = createJourneyService(prisma, clock, readingService);
+  const voiceService = createVoiceService(prisma, clock, circleService, {
+    config: deps.voiceConfig
+  });
+  const reminderScheduler = createReminderScheduler({
+    prisma,
+    clock,
+    notifications: notificationService,
+    readingService,
+    windowMinutes: deps.reminderWindowMinutes,
+    followupDelayMinutes: deps.reminderFollowupDelayMinutes
+  });
+
+  app.locals.reminderScheduler = reminderScheduler;
 
   app.use('/api', createHealthRouter(prisma));
   app.use('/api/auth', createAuthRouter(authService, readingService, authMiddleware.requireAuth));
   app.use('/api', createKuralRouter(kuralService, readingService, authMiddleware.requireAuth));
   app.use('/api', createReadingRouter(readingService, authMiddleware.requireAuth));
+  app.use('/api', createJourneyRouter(journeyService, authMiddleware.requireAuth));
   app.use('/api/circles', createCircleRouter(circleService, authMiddleware.requireAuth));
+  app.use('/api/circles', createVoiceRouter(voiceService, authMiddleware.requireAuth));
+  app.use('/api', createNotificationRouter(notificationService, authMiddleware.requireAuth));
+  app.use(
+    '/api/internal',
+    createInternalRouter(reminderScheduler, deps.reminderCronSecret)
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

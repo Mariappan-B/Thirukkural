@@ -2,14 +2,27 @@
 
 import { useI18n } from '@/i18n';
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import { getMonthDaysGrid } from '@/lib/format';
+
+export type CalendarDayStatus =
+  | 'COMPLETED_ON_TIME'
+  | 'COMPLETED_LATE'
+  | 'PENDING'
+  | 'TODAY_PENDING'
+  | 'MISSED'
+  | 'FUTURE'
+  | 'BEFORE_JOURNEY'
+  | 'NO_ASSIGNMENT';
 
 export interface CalendarDayEntry {
   date: string;
-  kuralNumber: number;
-  status: 'COMPLETED_ON_TIME' | 'COMPLETED_LATE' | 'PENDING' | 'TODAY_PENDING';
+  kuralNumber: number | null;
+  status: CalendarDayStatus;
   completedDate: string | null;
+  isToday?: boolean;
+  isFuture?: boolean;
+  assignmentId?: string | null;
 }
 
 interface StreakCalendarProps {
@@ -18,6 +31,8 @@ interface StreakCalendarProps {
   days: CalendarDayEntry[];
   onPrevMonth?: () => void;
   onNextMonth?: () => void;
+  selectedDate?: string | null;
+  onSelectDate?: (date: string) => void;
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -27,7 +42,9 @@ export function StreakCalendar({
   todayDate,
   days,
   onPrevMonth,
-  onNextMonth
+  onNextMonth,
+  selectedDate,
+  onSelectDate
 }: StreakCalendarProps) {
   const { t, formatMonth } = useI18n();
   const grid = getMonthDaysGrid(month);
@@ -45,7 +62,7 @@ export function StreakCalendar({
               type="button"
               onClick={onPrevMonth}
               aria-label={t("Previous month")}
-              className="p-1.5 rounded-sm border border-manuscript-border bg-manuscript-bg hover:bg-manuscript-card text-manuscript-ink cursor-pointer"
+              className="p-1.5 rounded-sm border border-manuscript-border bg-manuscript-bg hover:bg-manuscript-card text-manuscript-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-manuscript-dark"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -53,7 +70,7 @@ export function StreakCalendar({
               type="button"
               onClick={onNextMonth}
               aria-label={t("Next month")}
-              className="p-1.5 rounded-sm border border-manuscript-border bg-manuscript-bg hover:bg-manuscript-card text-manuscript-ink cursor-pointer"
+              className="p-1.5 rounded-sm border border-manuscript-border bg-manuscript-bg hover:bg-manuscript-card text-manuscript-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-manuscript-dark"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -77,43 +94,78 @@ export function StreakCalendar({
           }
           const entry = byDate.get(dateStr);
           const dayNum = Number(dateStr.slice(8, 10));
-          const isToday = dateStr === todayDate;
+          const status = entry?.status;
+          const isToday = entry?.isToday ?? dateStr === todayDate;
+          const isSelected = selectedDate === dateStr;
+          const kuralNumber = entry?.kuralNumber ?? null;
 
-          let cellStyle = 'bg-manuscript-bg/50 border-manuscript-border/40 text-manuscript-muted';
-          let title = `${dateStr}`;
+          let cellStyle = 'bg-transparent border-manuscript-border/30 text-manuscript-muted/60';
+          let label = `${dateStr}`;
+          let icon: React.ReactNode = null;
+          let verseNumberClass = 'text-manuscript-muted';
 
-          if (entry?.status === 'COMPLETED_ON_TIME') {
+          if (status === 'COMPLETED_ON_TIME') {
             cellStyle = 'bg-manuscript-accent border-manuscript-dark text-manuscript-surface font-semibold';
-            title = t('{date} · Kural {number} completed on time', {date: dateStr, number: entry.kuralNumber});
-          } else if (entry?.status === 'COMPLETED_LATE') {
+            label = t('{date} · Kural {number} completed on time', {date: dateStr, number: kuralNumber ?? ''});
+            icon = <Check className="h-3 w-3" aria-hidden="true" />;
+            verseNumberClass = 'text-manuscript-surface/85';
+          } else if (status === 'COMPLETED_LATE') {
             cellStyle = 'bg-manuscript-card border-manuscript-accent text-manuscript-ink font-medium';
-            title = t('{date} · Kural {number} completed later ({completed})', {date: dateStr, number: entry.kuralNumber, completed: entry.completedDate ?? ''});
-          } else if (entry?.status === 'PENDING') {
-            cellStyle = 'bg-manuscript-surface border-dashed border-manuscript-accent text-manuscript-accent';
-            title = t('{date} · Kural {number} pending', {date: dateStr, number: entry.kuralNumber});
-          } else if (entry?.status === 'TODAY_PENDING') {
+            label = t('{date} · Kural {number} completed later ({completed})', {date: dateStr, number: kuralNumber ?? '', completed: entry?.completedDate ?? ''});
+            icon = <Check className="h-3 w-3 text-manuscript-accent" aria-hidden="true" />;
+          } else if (status === 'TODAY_PENDING') {
             cellStyle = 'bg-manuscript-surface border-manuscript-dark text-manuscript-ink font-semibold';
-            title = t("{date} · Today's Kural {number}", {date: dateStr, number: entry.kuralNumber});
+            label = t("{date} · Today's Kural {number}", {date: dateStr, number: kuralNumber ?? ''});
+            icon = <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-manuscript-accent" />;
+          } else if (status === 'PENDING' || status === 'MISSED') {
+            cellStyle = 'bg-manuscript-bg/40 border-manuscript-border text-manuscript-muted';
+            label = kuralNumber
+              ? t('{date} · Kural {number} missed', {date: dateStr, number: kuralNumber})
+              : t('{date} · Missed reading', {date: dateStr});
+            icon = <Lock className="h-3 w-3" aria-hidden="true" />;
+          } else if (status === 'FUTURE') {
+            label = t('{date} · Future reading', {date: dateStr});
+          } else if (status === 'BEFORE_JOURNEY') {
+            label = t('{date} · Before your journey began', {date: dateStr});
+          } else if (status === 'NO_ASSIGNMENT') {
+            label = t('{date} · No reading assigned', {date: dateStr});
+          } else {
+            label = t('{date} · No reading assigned', {date: dateStr});
           }
 
-          return (
-            <div
-              key={dateStr}
-              title={title}
-              className={`aspect-square rounded-sm border flex flex-col items-center justify-center text-xs tabular-nums ${cellStyle} ${
-                isToday ? 'ring-1 ring-manuscript-dark ring-offset-1 ring-offset-manuscript-surface' : ''
-              }`}
-            >
+          const cellClass = `relative aspect-square w-full rounded-sm border flex flex-col items-center justify-center text-xs tabular-nums transition-colors ${cellStyle} ${
+            isToday ? 'ring-1 ring-manuscript-dark ring-offset-1 ring-offset-manuscript-surface' : ''
+          } ${
+            isSelected ? 'outline-2 outline-offset-2 outline-manuscript-dark' : ''
+          } ${onSelectDate ? 'cursor-pointer hover:brightness-95' : ''}`;
+
+          const inner = (
+            <>
               <span>{dayNum}</span>
-              {entry ? (
-                <span
-                  className={`text-[9px] leading-none mt-0.5 ${
-                    entry.status === 'COMPLETED_ON_TIME' ? 'text-manuscript-surface/85' : 'text-manuscript-muted'
-                  }`}
-                >
-                  #{entry.kuralNumber}
+              {icon ? <span className="mt-0.5 leading-none">{icon}</span> : null}
+              {entry && kuralNumber !== null ? (
+                <span className={`text-[9px] leading-none mt-0.5 ${verseNumberClass}`}>
+                  #{kuralNumber}
                 </span>
               ) : null}
+            </>
+          );
+
+          return onSelectDate ? (
+            <button
+              key={dateStr}
+              type="button"
+              aria-label={label}
+              aria-pressed={isSelected}
+              title={label}
+              onClick={() => onSelectDate(dateStr)}
+              className={cellClass}
+            >
+              {inner}
+            </button>
+          ) : (
+            <div key={dateStr} role="img" aria-label={label} title={label} className={cellClass}>
+              {inner}
             </div>
           );
         })}
@@ -129,8 +181,16 @@ export function StreakCalendar({
           {t("Recovered later")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-sm bg-manuscript-surface border border-dashed border-manuscript-accent" />
-          {t("Pending")}
+          <span className="h-3 w-3 rounded-sm bg-manuscript-bg/40 border border-manuscript-border" />
+          {t("Missed")}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-sm bg-manuscript-surface border border-manuscript-dark" />
+          {t("Today")}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-sm bg-transparent border border-manuscript-border/40" />
+          {t("Future")}
         </span>
       </div>
     </div>

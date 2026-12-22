@@ -1519,5 +1519,935 @@ export const messages = {
     "சேமிக்கப்படுகிறது…",
     "Saving…",
     "Semikkappadugiradhu…"
+  ],
+  "Journey": [
+    "பயணம்",
+    "Journey",
+    "Payanam"
+  ],
+  "Learning Journey": [
+    "வாசிப்புப் பயணம்",
+    "Learning Journey",
+    "Vaasippu Payanam"
+  ],
+  "வாசிப்புப் பயணம் · Learning Journey": [
+    "வாசிப்புப் பயணம்",
+    "வாசிப்புப் பயணம் · Learning Journey",
+    "Vaasippu Payanam"
+  ],
+  "Walk through all 133 chapters, one daily Kural at a time. Progress follows your actual reading record.": [
+    "133 அதிகாரங்களின் வழியே நாளொரு குறளாக நடக்கும் பயணம். உங்கள் உண்மையான வாசிப்புப் பதிவின் அடிப்படையில் முன்னேற்றம் காட்டப்படும்.",
+    "Walk through all 133 chapters, one daily Kural at a time. Progress follows your actual reading record.",
+    "133 adhigaarangalin vazhiyae naaloru Kuralaaga nadakkum payanam. Ungal unmainaana vaasippu padhivin adippadaiyil munnetram kaattappadum."
+  ],
+  "Open current chapter": [
+    "தற்போதைய அதிகாரத்தைத் திறக்க",
+    "Open current chapter",
+    "Tharpodhaya adhigaarathai thirakka"
+  ],
+  "your learning journey": [
+    "உங்கள் வாசிப்புப் பயணம்",
+    "your learning journey",
+    "Ungal Vaasippu Payanam"
+  ],
+  "Loading learning journey…": [
+    "வாசிப்புப் பயணம் ஏற்றப்படுகிறது…",
+    "Loading learning journey…",
+    "Vaasippu Payanam etrappadugiradhu…"
+  ],
+  "Chapter {number} · {name} · {status}": [
+    "அதிகாரம் {number} · {name} · {status}",
+    "Chapter {number} · {name} · {status}",
+    "Adhigaaram {number} · {name} · {status}"
+  ],
+  "Chapter {number}": [
+    "அதிகாரம் {number}",
+    "Chapter {number}",
+    "Adhigaaram {number}"
+  ],
+  "Unlocks {date}": [
+    "{date} அன்று திறக்கும்",
+    "Unlocks {date}",
+    "{date} andru thirakkum"
+  ],
+  "{done} / {total} Kurals · Completed": [
+    "{done} / {total} குறள்கள் · நிறைவு",
+    "{done} / {total} Kurals · Completed",
+    "{done} / {total} Kuralkal · Niraivu"
+  ],
+  "{done} / {total} Kurals": [
+    "{done} / {total} குறள்கள்",
+    "{done} / {total} Kurals",
+    "{done} / {total} Kuralkal"
+  ],
+  "{count} Kurals": [
+    "{count} குறள்கள்",
+    "{count} Kurals",
+    "{count} Kuralkal"
+  ],
+  "Section completed": [
+    "பால் நிறைவுற்றது",
+    "Section completed",
+    "Paal niraivutrathu"
+  ],
+  "{done} / {total} Kurals completed": [
+    "{done} / {total} குறள்கள் நிறைவுற்றன",
+    "{done} / {total} Kurals completed",
+    "{done} / {total} Kuralkal niraivutrana"
+  ],
+  "Chapter {done} of {total}": [
+    "அதிகாரம் {done} / {total}",
+    "Chapter {done} of {total}",
+    "Adhigaaram {done} / {total}"
+  ],
+  "All 133 Chapters Complete": [
+    "133 அதிகாரங்களும் நிறைவுற்றன",
+    "All 133 Chapters Complete",
+    "133 Adhigaarangalum Niraivutrana"
+  ],
+  "Current chapter: {number}": [
+    "தற்போதைய அதிகாரம்: {number}",
+    "Current chapter: {number}",
+    "Tharpodhaya Adhigaaram: {number}"
+  ],
+  "Your journey awaits": [
+    "உங்கள் வாசிப்புப் பயணம் காத்திருக்கிறது",
+    "Your journey awaits",
+    "Ungal Vaasippu Payanam Kaathirukkiradhu"
+  ],
+  "Today's Kural completed": [
+    "இன்றைய குறள் நிறைவடைந்தது",
+    "Today's Kural completed",
+    "Indraiya Kural Niraivadaindhadhu"
+  ],
+  "{done} / {total} Kurals across all three sections": [
+    "மூன்று பால்களிலும் {done} / {total} குறள்கள்",
+    "{done} / {total} Kurals across all three sections",
+    "Moondru paalgalilum {done} / {total} Kuralkal"
+  ],
+  "Chapters completed": [
+    "நிறைவுற்ற அதிகாரங்கள்",
+    "Chapters completed",
+    "Niraivutra Adhigaarangal"
+  ],
+  "Kurals read": [
+    "படித்த குறள்கள்",
+    "Kurals read",
+    "Paditha Kuralkal"
+  ],
+  "Next chapter unlocks naturally on {date} as your daily reading continues.": [
+    "உங்கள் நாளாந்த வாசிப்பு தொடரும்போது அடுத்த அதிகாரம் {date} அன்று இயற்கையாகத் திறக்கும்.",
+    "Next chapter unlocks naturally on {date} as your daily reading continues.",
+    "Ungal naalando vaasippu thodarumbodhu adutha adhigaaram {date} andru iyarkaiyaaga thirakkum."
+  ],
+  "Milestone: you have completed {chapters} chapters and {kurals} Kurals. Every chapter read is a milestone to celebrate.": [
+    "மைல்கல்: நீங்கள் {chapters} அதிகாரங்களையும் {kurals} குறள்களையும் நிறைவு செய்துள்ளீர்கள். படித்த ஒவ்வொரு அதிகாரமும் கொண்டாடத்தக்க மைல்கல்.",
+    "Milestone: you have completed {chapters} chapters and {kurals} Kurals. Every chapter read is a milestone to celebrate.",
+    "Milestone: neengal {chapters} adhigaarangalaiyum {kurals} Kuralgalaiyum niraivu seydhulleergal. Paditha ovvoru adhigaaramum kondaadathakka milestone."
+  ],
+  "Current": [
+    "தற்போதையது",
+    "Current",
+    "Tharpodhayadhu"
+  ],
+  "Available": [
+    "கிடைக்கிறது",
+    "Available",
+    "Kidaikkiradhu"
+  ],
+  "Locked": [
+    "பூட்டப்பட்டுள்ளது",
+    "Locked",
+    "Poottappattulladhu"
+  ],
+  "அதிகாரம் {number} · {name}": [
+    "அதிகாரம் {number} · {name}",
+    "அதிகாரம் {number} · {name}",
+    "Adhigaaram {number} · {name}"
+  ],
+  "Chapter": [
+    "அதிகாரம்",
+    "Chapter",
+    "Adhigaaram"
+  ],
+  "Back to Learning Journey": [
+    "வாசிப்புப் பயணத்திற்குத் திரும்புக",
+    "Back to Learning Journey",
+    "Vaasippu Payanathirkku Thirumbuga"
+  ],
+  "Loading chapter…": [
+    "அதிகாரம் ஏற்றப்படுகிறது…",
+    "Loading chapter…",
+    "Adhigaaram etrappadugiradhu…"
+  ],
+  "Chapter {number} of 133": [
+    "133 அதிகாரங்களில் அதிகாரம் {number}",
+    "Chapter {number} of 133",
+    "133 adhigaarangalil adhigaaram {number}"
+  ],
+  "Kurals {start}–{end}": [
+    "குறள்கள் {start}–{end}",
+    "Kurals {start}–{end}",
+    "Kuralkal {start}–{end}"
+  ],
+  "This chapter enters your daily journey on {date}. You may read ahead, and it can be completed once assigned.": [
+    "இந்த அதிகாரம் {date} அன்று உங்கள் நாளாந்தப் பயணத்தில் சேரும். முன்பே படிக்கலாம்; ஒதுக்கப்பட்ட பின்னரே நிறைவு செய்யலாம்.",
+    "This chapter enters your daily journey on {date}. You may read ahead, and it can be completed once assigned.",
+    "Indha adhigaaram {date} andru ungal naalandap payanathil serum. Munbae padikkalaam; odhukkappatta pinnarae niraivu seyyalaam."
+  ],
+  "Chapter completed on {date}": [
+    "அதிகாரம் {date} அன்று நிறைவுற்றது",
+    "Chapter completed on {date}",
+    "Adhigaaram {date} andru niraivutrathu"
+  ],
+  "Chapter completed": [
+    "அதிகாரம் நிறைவுற்றது",
+    "Chapter completed",
+    "Adhigaaram niraivutrathu"
+  ],
+  "You have read all 10 Kurals in {name}. Your learning map has been updated.": [
+    "{name} அதிகாரத்தின் 10 குறள்களையும் படித்து முடித்துள்ளீர்கள். உங்கள் வாசிப்பு வரைபடம் புதுப்பிக்கப்பட்டது.",
+    "You have read all 10 Kurals in {name}. Your learning map has been updated.",
+    "{name} adhigaarathin 10 Kuralgalaiyum padithu mudithulleergal. Ungal vaasippu varaipadam pudhuppikkappattadhu."
+  ],
+  "Kural {number} of {total}": [
+    "குறள் {number} / {total}",
+    "Kural {number} of {total}",
+    "Kural {number} / {total}"
+  ],
+  "Completed on {date}": [
+    "{date} அன்று நிறைவுற்றது",
+    "Completed on {date}",
+    "{date} andru niraivutrathu"
+  ],
+  "Recovered on {date}": [
+    "{date} அன்று மீட்கப்பட்டது",
+    "Recovered on {date}",
+    "{date} andru meetkappattadhu"
+  ],
+  "Recover this reading": [
+    "இந்த வாசிப்பை மீட்குக",
+    "Recover this reading",
+    "Indha vaasippai meetkuga"
+  ],
+  "Reading recorded": [
+    "வாசிப்பு பதிவானது",
+    "Reading recorded",
+    "Vaasippu padhivaanadhu"
+  ],
+  "This Kural will unlock on its scheduled day.": [
+    "இந்தக் குறள் அதற்குரிய நாளில் திறக்கும்.",
+    "This Kural will unlock on its scheduled day.",
+    "Indha Kural adharkuriya naalil thirakkum."
+  ],
+  "Open in Library": [
+    "நூலகத்தில் திறக்க",
+    "Open in Library",
+    "Noolagathil thirakka"
+  ],
+  "Previous chapter": [
+    "முந்தைய அதிகாரம்",
+    "Previous chapter",
+    "Mundhaya adhigaaram"
+  ],
+  "Next chapter": [
+    "அடுத்த அதிகாரம்",
+    "Next chapter",
+    "Adutha adhigaaram"
+  ],
+  "Could not load your learning journey.": [
+    "உங்கள் வாசிப்புப் பயணத்தை ஏற்ற முடியவில்லை.",
+    "Could not load your learning journey.",
+    "Ungal vaasippu payanathai etra mudiyavillai."
+  ],
+  "Could not load this chapter.": [
+    "இந்த அதிகாரத்தை ஏற்ற முடியவில்லை.",
+    "Could not load this chapter.",
+    "Indha adhigaarathai etra mudiyavillai."
+  ],
+  "Chapter number must be between 1 and 133.": [
+    "அதிகார எண் 1 முதல் 133 வரை இருக்க வேண்டும்.",
+    "Chapter number must be between 1 and 133.",
+    "Adhigaara enn 1 mudhal 133 varai irukka vendum."
+  ],
+  "Reading recorded. Your learning journey has been updated.": [
+    "வாசிப்பு பதிவானது. உங்கள் வாசிப்புப் பயணம் புதுப்பிக்கப்பட்டது.",
+    "Reading recorded. Your learning journey has been updated.",
+    "Vaasippu padhivaanadhu. Ungal vaasippu payanam pudhuppikkappattadhu."
+  ],
+  "Total Completed Days": [
+    "மொத்தம் நிறைவுற்ற நாட்கள்",
+    "Total Completed Days",
+    "Motham Niraivutra Naalgal"
+  ],
+  "Total Missed Days": [
+    "மொத்தம் விடுபட்ட நாட்கள்",
+    "Total Missed Days",
+    "Motham Vittuppona Naalgal"
+  ],
+  "Monthly Completion": [
+    "மாத நிறைவு",
+    "Monthly Completion",
+    "Maadha Niraivu"
+  ],
+  "Overall Consistency": [
+    "மொத்த நிலைத்த வாசிப்பு",
+    "Overall Consistency",
+    "Motha Nilaiththa Vaasippu"
+  ],
+  "Selected Day": [
+    "தேர்ந்தெடுத்த நாள்",
+    "Selected Day",
+    "Therndhedutha Naal"
+  ],
+  "Completed on time": [
+    "உரிய நாளில் நிறைவுற்றது",
+    "Completed on time",
+    "Sariyaana Naalil Niraivutrathu"
+  ],
+  "Today · awaiting your reading": [
+    "இன்று · உங்கள் வாசிப்புக்காகக் காத்திருக்கிறது",
+    "Today · awaiting your reading",
+    "Indru · Ungal Vaasippukkaaga Kaathirukkiradhu"
+  ],
+  "Missed": [
+    "விடுபட்டது",
+    "Missed",
+    "Vittupponadhu"
+  ],
+  "Future reading day": [
+    "வருங்கால வாசிப்பு நாள்",
+    "Future reading day",
+    "Varungaala Vaasippu Naal"
+  ],
+  "No reading scheduled for this day.": [
+    "இந்த நாளுக்கு வாசிப்பு எதுவும் திட்டமிடப்படவில்லை.",
+    "No reading scheduled for this day.",
+    "Indha naalukku vaasippu edhuvum thittamidappadavillai."
+  ],
+  "Completed on:": [
+    "நிறைவுற்ற நாள்:",
+    "Completed on:",
+    "Niraivutra Naal:"
+  ],
+  "Select a date on the calendar to see its reading details.": [
+    "வாசிப்பு விவரங்களைப் பார்க்க நாட்காட்டியில் ஒரு நாளைத் தேர்ந்தெடுக்கவும்.",
+    "Select a date on the calendar to see its reading details.",
+    "Vaasippu vivarangalai paarkka naatkaattiyil oru naalai therndhedukkavum."
+  ],
+  "Reading recovered and recorded on its actual completion date.": [
+    "வாசிப்பு மீட்கப்பட்டு உண்மையான நிறைவு நாளில் பதிவு செய்யப்பட்டது.",
+    "Reading recovered and recorded on its actual completion date.",
+    "Vaasippu meetkappattu unmaiyaana niraivu naalil padhivu seyyappattadhu."
+  ],
+  "Unable to load streak information.": [
+    "தொடர்ச்சி விவரங்களை ஏற்ற முடியவில்லை.",
+    "Unable to load streak information.",
+    "Thodarchi vivarangalai etra mudiyavillai."
+  ],
+  "{date} · Kural {number} missed": [
+    "{date} · குறள் {number} விடுபட்டது",
+    "{date} · Kural {number} missed",
+    "{date} · Kural {number} vittupponadhu"
+  ],
+  "{date} · Missed reading": [
+    "{date} · விடுபட்ட வாசிப்பு",
+    "{date} · Missed reading",
+    "{date} · Vittuppona vaasippu"
+  ],
+  "{date} · Future reading": [
+    "{date} · வருங்கால வாசிப்பு",
+    "{date} · Future reading",
+    "{date} · Varungaala vaasippu"
+  ],
+  "{date} · Before your journey began": [
+    "{date} · உங்கள் பயணம் தொடங்குவதற்கு முன்",
+    "{date} · Before your journey began",
+    "{date} · Ungal payanam thodanguvadharku mun"
+  ],
+  "{date} · No reading assigned": [
+    "{date} · வாசிப்பு எதுவும் ஒதுக்கப்படவில்லை",
+    "{date} · No reading assigned",
+    "{date} · Vaasippu edhuvum odhukkappadavillai"
+  ],
+  "Notifications · {count} unread": [
+    "அறிவிப்புகள் · {count} படிக்காதவை",
+    "Notifications · {count} unread",
+    "Arivippugal · {count} padikkaadhava"
+  ],
+  "Future": [
+    "வருங்காலம்",
+    "Future",
+    "Varungaalam"
+  ],
+  "Notification Centre": [
+    "அறிவிப்பு மையம்",
+    "Notification Centre",
+    "Arivippu Maiyam"
+  ],
+  "அறிவிப்புகள் · Notifications": [
+    "அறிவிப்புகள்",
+    "அறிவிப்புகள் · Notifications",
+    "Arivippugal"
+  ],
+  "Gentle reading reminders, milestones, and private circle updates — delivered in your timezone.": [
+    "மென்மையான வாசிப்பு நினைவூட்டல்கள், மைல்கல்கள், தனிப்பட்ட வட்டப் புதுப்பிப்புகள் — உங்கள் நேர மண்டலத்தில்.",
+    "Gentle reading reminders, milestones, and private circle updates — delivered in your timezone.",
+    "Menmaiyaana vaasippu Ninaivoottalgal, milestones, thanippatta vatta pudhuppippugal — ungal nera mandalathil."
+  ],
+  "your notifications": [
+    "உங்கள் அறிவிப்புகள்",
+    "your notifications",
+    "Ungal Arivippugal"
+  ],
+  "Loading notifications…": [
+    "அறிவிப்புகள் ஏற்றப்படுகின்றன…",
+    "Loading notifications…",
+    "Arivippugal etrappadugindrana…"
+  ],
+  "Notifications": [
+    "அறிவிப்புகள்",
+    "Notifications",
+    "Arivippugal"
+  ],
+  "{count} unread notifications": [
+    "{count} படிக்காத அறிவிப்புகள்",
+    "{count} unread notifications",
+    "{count} padikkaadha arivippugal"
+  ],
+  "Mark all as read": [
+    "அனைத்தையும் படித்ததாகக் குறிக்க",
+    "Mark all as read",
+    "Anaithaiyum padithadhaaga kurikka"
+  ],
+  "Notification categories": [
+    "அறிவிப்பு வகைகள்",
+    "Notification categories",
+    "Arivippu vagaigal"
+  ],
+  "No notifications here yet.": [
+    "இங்கே இன்னும் அறிவிப்புகள் இல்லை.",
+    "No notifications here yet.",
+    "Ingae innum arivippugal illai."
+  ],
+  "Reminders, reading confirmations, milestones, and private circle updates will appear here.": [
+    "நினைவூட்டல்கள், வாசிப்பு உறுதிப்படுத்தல்கள், மைல்கல்கள், தனிப்பட்ட வட்டப் புதுப்பிப்புகள் இங்கே தோன்றும்.",
+    "Reminders, reading confirmations, milestones, and private circle updates will appear here.",
+    "Ninaivoottalgal, vaasippu urudhippaduthalgal, milestones, thanippatta vatta pudhuppippugal ingae thondrum."
+  ],
+  "Unread": [
+    "படிக்காதது",
+    "Unread",
+    "Padikkaadhadhu"
+  ],
+  "Mark as read": [
+    "படித்ததாகக் குறிக்க",
+    "Mark as read",
+    "Padithadhaaga kurikka"
+  ],
+  "Read": [
+    "படித்தது",
+    "Read",
+    "Padithadhu"
+  ],
+  "Reminder Preferences": [
+    "நினைவூட்டல் அமைப்புகள்",
+    "Reminder Preferences",
+    "Ninaivoottal Amaippugal"
+  ],
+  "Choose when and how you would like to be reminded. Reminders are only sent if today’s Kural is still unread.": [
+    "எப்போது, எப்படி நினைவூட்டப்பட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும். இன்றைய குறள் இன்னும் படிக்கப்படாவிட்டால் மட்டுமே நினைவூட்டல் அனுப்பப்படும்.",
+    "Choose when and how you would like to be reminded. Reminders are only sent if today’s Kural is still unread.",
+    "Eppodhu, eppadi ninaivoottappada vendum enbadhai therndhedukkavum. Indraiya Kural innum padikkappadaavittal mattumae ninaivoottal anuppappadum."
+  ],
+  "Reminder time": [
+    "நினைவூட்டல் நேரம்",
+    "Reminder time",
+    "Ninaivoottal Neram"
+  ],
+  "Timezone": [
+    "நேர மண்டலம்",
+    "Timezone",
+    "Nera Mandalam"
+  ],
+  "Quiet hours start": [
+    "அமைதி நேரம் தொடக்கம்",
+    "Quiet hours start",
+    "Amaidhi Neram Thodakkam"
+  ],
+  "Quiet hours end": [
+    "அமைதி நேரம் முடிவு",
+    "Quiet hours end",
+    "Amaidhi Neram Mudivu"
+  ],
+  "Notification types": [
+    "அறிவிப்பு வகைகள்",
+    "Notification types",
+    "Arivippu Vagaigal"
+  ],
+  "Save Preferences": [
+    "அமைப்புகளைச் சேமிக்க",
+    "Save Preferences",
+    "Amaippugalai Semikka"
+  ],
+  "Saved for {timezone}.": [
+    "{timezone} நேர மண்டலத்திற்குச் சேமிக்கப்படும்.",
+    "Saved for {timezone}.",
+    "{timezone} nera mandalathirkku semikkappadum."
+  ],
+  "Browser Push Notifications": [
+    "உலாவி புஷ் அறிவிப்புகள்",
+    "Browser Push Notifications",
+    "Ulaavi Push Arivippugal"
+  ],
+  "Browser permission": [
+    "உலாவி அனுமதி",
+    "Browser permission",
+    "Ulaavi Anumadhi"
+  ],
+  "Subscribed devices": [
+    "பதிவு செய்யப்பட்ட சாதனங்கள்",
+    "Subscribed devices",
+    "Padhivu seyyappatta saadhanangal"
+  ],
+  "This device is subscribed": [
+    "இந்தச் சாதனம் பதிவு செய்யப்பட்டுள்ளது",
+    "This device is subscribed",
+    "Indha saadhanam padhivu seyyappattulladhu"
+  ],
+  "Web Push is not supported in this browser.": [
+    "இந்த உலாவியில் வெப் புஷ் ஆதரிக்கப்படவில்லை.",
+    "Web Push is not supported in this browser.",
+    "Indha ulaaviyil Web Push aadharippadappadavillai."
+  ],
+  "Web Push is not configured on this server yet. In-app notifications still work.": [
+    "இந்த சேவையகத்தில் வெப் புஷ் இன்னும் அமைக்கப்படவில்லை. செயலியின் அறிவிப்புகள் தொடர்ந்து வேலை செய்யும்.",
+    "Web Push is not configured on this server yet. In-app notifications still work.",
+    "Indha sevaigathil Web Push innum amaikkappadavillai. App arivippugal thodarndhu velai seyyum."
+  ],
+  "Notifications are blocked in your browser settings. Allow notifications for this site to enable Web Push.": [
+    "உங்கள் உலாவி அமைப்புகளில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. வெப் புஷ் இயக்க இந்தத் தளத்திற்கு அறிவிப்புகளை அனுமதிக்கவும்.",
+    "Notifications are blocked in your browser settings. Allow notifications for this site to enable Web Push.",
+    "Ungal ulaavi amaippugalil arivippugal thadukkappattullana. Web Push iyakkka indha thalathirkku arivippugalai anumadhikkavum."
+  ],
+  "Disable Web Push on this device": [
+    "இந்தச் சாதனத்தில் வெப் புஷ்ஷை முடக்க",
+    "Disable Web Push on this device",
+    "Indha saadhanathil Web Push-ai mudakka"
+  ],
+  "Enable Web Push on this device": [
+    "இந்தச் சாதனத்தில் வெப் புஷ்ஷை இயக்க",
+    "Enable Web Push on this device",
+    "Indha saadhanathil Web Push-ai iyakka"
+  ],
+  "In-app notifications always remain available in this centre. Web Push needs HTTPS in production and browser permission.": [
+    "செயலியின் அறிவிப்புகள் எப்போதும் இந்த மையத்தில் கிடைக்கும். வெப் புஷ்ஷுக்கு உற்பத்தியில் HTTPS-ம் உலாவி அனுமதியும் தேவை.",
+    "In-app notifications always remain available in this centre. Web Push needs HTTPS in production and browser permission.",
+    "App arivippugal eppodhum indha maiyam kadaiikkum. Web Push-ukku production-il HTTPS-um ulaavi anumadhiyum thevai."
+  ],
+  "Could not load notifications.": [
+    "அறிவிப்புகளை ஏற்ற முடியவில்லை.",
+    "Could not load notifications.",
+    "Arivippugalai etra mudiyavillai."
+  ],
+  "Could not update this notification.": [
+    "இந்த அறிவிப்பைப் புதுப்பிக்க முடியவில்லை.",
+    "Could not update this notification.",
+    "Indha arivippai pudhuppikka mudiyavillai."
+  ],
+  "All notifications marked as read.": [
+    "அனைத்து அறிவிப்புகளும் படித்ததாகக் குறிக்கப்பட்டன.",
+    "All notifications marked as read.",
+    "Anaithu arivippugalum padithadhaaga kurikkappattana."
+  ],
+  "Could not mark notifications as read.": [
+    "அறிவிப்புகளைப் படித்ததாகக் குறிக்க முடியவில்லை.",
+    "Could not mark notifications as read.",
+    "Arivippugalai padithadhaaga kurikka mudiyavillai."
+  ],
+  "Notification preferences saved.": [
+    "அறிவிப்பு அமைப்புகள் சேமிக்கப்பட்டன.",
+    "Notification preferences saved.",
+    "Arivippu amaippugal semikkappattana."
+  ],
+  "Could not save notification preferences.": [
+    "அறிவிப்பு அமைப்புகளைச் சேமிக்க முடியவில்லை.",
+    "Could not save notification preferences.",
+    "Arivippu amaippugalai semikka mudiyavillai."
+  ],
+  "Browser push notifications enabled on this device.": [
+    "இந்தச் சாதனத்தில் உலாவி புஷ் அறிவிப்புகள் இயக்கப்பட்டன.",
+    "Browser push notifications enabled on this device.",
+    "Indha saadhanathil ulaavi push arivippugal iyakkappattana."
+  ],
+  "Browser push notifications disabled on this device.": [
+    "இந்தச் சாதனத்தில் உலாவி புஷ் அறிவிப்புகள் முடக்கப்பட்டன.",
+    "Browser push notifications disabled on this device.",
+    "Indha saadhanathil ulaavi push arivippugal mudakkappattana."
+  ],
+  "Notification permission was not granted. You can enable it in your browser settings.": [
+    "அறிவிப்பு அனுமதி வழங்கப்படவில்லை. உங்கள் உலாவி அமைப்புகளில் இயக்கலாம்.",
+    "Notification permission was not granted. You can enable it in your browser settings.",
+    "Arivippu anumadhi vazhangappadavillai. Ungal ulaavi amaippugalil iyakkaLaam."
+  ],
+  "Could not update browser push notifications.": [
+    "உலாவி புஷ் அறிவிப்புகளைப் புதுப்பிக்க முடியவில்லை.",
+    "Could not update browser push notifications.",
+    "Ulaavi push arivippugalai pudhuppikka mudiyavillai."
+  ],
+  "Daily reminder": [
+    "நாளாந்த நினைவூட்டல்",
+    "Daily reminder",
+    "Dhinam Dhinam Ninaivoottal"
+  ],
+  "Not completed reminder": [
+    "நிறைவு செய்யாத வாசிப்பு நினைவூட்டல்",
+    "Not completed reminder",
+    "Niraivu Seyyaadha Vaasippu Ninaivoottal"
+  ],
+  "Streak at risk": [
+    "தொடர்ச்சி ஆபத்தில்",
+    "Streak at risk",
+    "Thodarchi Aabathil"
+  ],
+  "Completion confirmation": [
+    "நிறைவு உறுதிப்படுத்தல்",
+    "Completion confirmation",
+    "Niraivu Urudhippaduthal"
+  ],
+  "Milestone": [
+    "மைல்கல்",
+    "Milestone",
+    "Milestone"
+  ],
+  "Circle invitation": [
+    "வட்ட அழைப்பு",
+    "Circle invitation",
+    "Vatta Azhaippu"
+  ],
+  "Notification": [
+    "அறிவிப்பு",
+    "Notification",
+    "Arivippu"
+  ],
+  "All": [
+    "அனைத்தும்",
+    "All",
+    "Anaithum"
+  ],
+  "Reminders": [
+    "நினைவூட்டல்கள்",
+    "Reminders",
+    "Ninaivoottalgal"
+  ],
+  "Reading": [
+    "வாசிப்பு",
+    "Reading",
+    "Vaasippu"
+  ],
+  "Milestones": [
+    "மைல்கல்கள்",
+    "Milestones",
+    "Milestones"
+  ],
+  "Circles": [
+    "வட்டங்கள்",
+    "Circles",
+    "Vattangal"
+  ],
+  "Permission granted": [
+    "அனுமதி வழங்கப்பட்டது",
+    "Permission granted",
+    "Anumadhi Vazhangappattadhu"
+  ],
+  "Permission blocked": [
+    "அனுமதி தடுக்கப்பட்டது",
+    "Permission blocked",
+    "Anumadhi Thadukkappattadhu"
+  ],
+  "Permission not requested yet": [
+    "அனுமதி இன்னும் கேட்கப்படவில்லை",
+    "Permission not requested yet",
+    "Anumadhi innum ketkappadavillai"
+  ],
+  "Not supported in this browser": [
+    "இந்த உலாவியில் ஆதரிக்கப்படவில்லை",
+    "Not supported in this browser",
+    "Indha ulaaviyil aadharippadappadavillai"
+  ],
+  "Milestone celebrations": [
+    "மைல்கல் கொண்டாட்டங்கள்",
+    "Milestone celebrations",
+    "Milestone Kondaattangal"
+  ],
+  "Circle invitations": [
+    "வட்ட அழைப்புகள்",
+    "Circle invitations",
+    "Vatta Azhaippugal"
+  ],
+  "Group progress updates": [
+    "குழு முன்னேற்றப் புதுப்பிப்புகள்",
+    "Group progress updates",
+    "Kuzhu Munnetra Pudhuppippugal"
+  ],
+  "Quiet hours": [
+    "அமைதி நேரம்",
+    "Quiet hours",
+    "Amaidhi Neram"
+  ],
+  "Web Push delivery": [
+    "வெப் புஷ் வழங்கல்",
+    "Web Push delivery",
+    "Web Push Vazhangal"
+  ],
+  "A calm reminder at your chosen time if today’s Kural is unread.": [
+    "இன்றைய குறள் படிக்கப்படாவிட்டால் நீங்கள் தேர்ந்தெடுத்த நேரத்தில் அமைதியான நினைவூட்டல்.",
+    "A calm reminder at your chosen time if today’s Kural is unread.",
+    "Indraiya Kural padikkappadaavittal neengal therndhedutha nerathil amaidhiyaana ninaivoottal."
+  ],
+  "A gentle follow-up later if today’s reading is still pending.": [
+    "இன்றைய வாசிப்பு இன்னும் நிலுவையில் இருந்தால் பின்னர் ஒரு மென்மையான நினைவூட்டல்.",
+    "A gentle follow-up later if today’s reading is still pending.",
+    "Indraiya vaasippu innum nilaiyil irundhaal pinnaar oru menmaiyaana ninaivoottal."
+  ],
+  "A warning when an active reading streak could be lost today.": [
+    "இன்று உங்கள் வாசிப்புத் தொடர்ச்சி பாதிக்கப்படக்கூடும் என்பதற்கான எச்சரிக்கை.",
+    "A warning when an active reading streak could be lost today.",
+    "Indru ungal vaasippu thodarchi baadhikkappadakoodum enbadharkaana echcharikkai."
+  ],
+  "Confirm when your reading is recorded.": [
+    "உங்கள் வாசிப்பு பதிவானதை உறுதிப்படுத்தும் செய்தி.",
+    "Confirm when your reading is recorded.",
+    "Ungal vaasippu padhivaanadhai urudhippaduthum seydhi."
+  ],
+  "Celebrate chapter, section, streak, and journey milestones.": [
+    "அதிகாரம், பால், தொடர்ச்சி, பயணம் ஆகியவற்றின் மைல்கல்களைக் கொண்டாடுங்கள்.",
+    "Celebrate chapter, section, streak, and journey milestones.",
+    "Adhigaaram, paal, thodarchi, payanam aagiyavattrin milestones-ai kondaadungal."
+  ],
+  "Tell you when someone invites you to a private circle.": [
+    "யாராவது உங்களைத் தனிப்பட்ட வட்டத்திற்கு அழைக்கும்போது தெரிவிக்கும்.",
+    "Tell you when someone invites you to a private circle.",
+    "Yaaraavadhu ungalai thanippatta vattathirkku azhaikkumbodhu therivikkum."
+  ],
+  "Tell you when everyone in a private circle completes the shared Kural.": [
+    "தனிப்பட்ட வட்டத்தில் அனைவரும் பொதுக் குறளை முடிக்கும்போது தெரிவிக்கும்.",
+    "Tell you when everyone in a private circle completes the shared Kural.",
+    "Thanippatta vattathil anaivarum podhu Kuralai mudikkumbodhu therivikkum."
+  ],
+  "Pause reminders during your quiet hours.": [
+    "உங்கள் அமைதி நேரங்களில் நினைவூட்டல்களை நிறுத்தும்.",
+    "Pause reminders during your quiet hours.",
+    "Ungal amaidhi nerangalil ninaivoottalgalai niruthum."
+  ],
+  "Also deliver notifications to subscribed browsers and devices.": [
+    "பதிவு செய்யப்பட்ட உலாவிகள் மற்றும் சாதனங்களுக்கும் அறிவிப்புகளை அனுப்பும்.",
+    "Also deliver notifications to subscribed browsers and devices.",
+    "Padhivu seyyappatta ulaavigal matrum saadhanangalukkum arivippugalai anuppum."
+  ],
+  "Private Circle Voice": [
+    "தனிப்பட்ட வட்டக் குரல்",
+    "Private Circle Voice",
+    "Thanippatta Vatta Kural"
+  ],
+  "Live audio for active members of this private circle only. Audio is never recorded or stored.": [
+    "இந்தத் தனிப்பட்ட வட்டத்தின் செயலில் உள்ள உறுப்பினர்களுக்கு மட்டுமே நேரடிக் குரல். குரல் பதிவு செய்யப்படாது, சேமிக்கப்படாது.",
+    "Live audio for active members of this private circle only. Audio is never recorded or stored.",
+    "Indha thanippatta vattathin seyalil ulla uruppinargalukku mattumae neradik kural. Kural padhivu seyyappadaadhu, semikkappadaadhu."
+  ],
+  "No recording": [
+    "பதிவு இல்லை",
+    "No recording",
+    "Padhivu Illai"
+  ],
+  "Checking voice room…": [
+    "குரல் அறை கிடைக்கிறதா எனப் பார்க்கப்படுகிறது…",
+    "Checking voice room…",
+    "Kural arai kidaikkiradhaa enap paarkkappadugiradhu…"
+  ],
+  "Voice rooms are not configured on this server yet. Add LiveKit credentials on the backend to enable live audio.": [
+    "இந்த சேவையகத்தில் குரல் அறைகள் இன்னும் அமைக்கப்படவில்லை. நேரடிக் குரலை இயக்க பின்தளத்தில் LiveKit விவரங்களைச் சேர்க்கவும்.",
+    "Voice rooms are not configured on this server yet. Add LiveKit credentials on the backend to enable live audio.",
+    "Indha sevaigathil kural araigal innum amaikkappadavillai. Neradik kuralai iyakkka pinthalathil LiveKit vivarangalai serkkavum."
+  ],
+  "Until credentials are set, voice joining stays disabled instead of pretending to connect.": [
+    "விவரங்கள் அமைக்கப்படும் வரை, இணைந்ததாக நடிக்காமல் குரல் இணைப்பு முடக்கப்பட்டிருக்கும்.",
+    "Until credentials are set, voice joining stays disabled instead of pretending to connect.",
+    "Vivarangal amaikkappadum varai, inaindhadhaaga nadikkaamal kural inaippu mudakkappattirukkum."
+  ],
+  "Reconnect to Voice": [
+    "குரலுடன் மீண்டும் இணைக",
+    "Reconnect to Voice",
+    "Kuraludan Meendum Inaiga"
+  ],
+  "Join Voice Room": [
+    "குரல் அறையில் இணைக",
+    "Join Voice Room",
+    "Kural Araiyil Inaiga"
+  ],
+  "Connecting to voice room…": [
+    "குரல் அறையுடன் இணைக்கப்படுகிறது…",
+    "Connecting to voice room…",
+    "Kural araiyudan inaikkappadugiradhu…"
+  ],
+  "Reconnecting…": [
+    "மீண்டும் இணைக்கப்படுகிறது…",
+    "Reconnecting…",
+    "Meendum inaikkappadugiradhu…"
+  ],
+  "Connected · {count} in room": [
+    "இணைந்தது · அறையில் {count} பேர்",
+    "Connected · {count} in room",
+    "Inaindhadhu · araiyil {count} per"
+  ],
+  "Mute microphone": [
+    "ஒலிவாங்கியை முடக்குக",
+    "Mute microphone",
+    "Oolivaangiyai Mudakkuga"
+  ],
+  "Unmute microphone": [
+    "ஒலிவாங்கியை இயக்குக",
+    "Unmute microphone",
+    "Oolivaangiyai Iyakkuga"
+  ],
+  "Leave Voice Room": [
+    "குரல் அறையை விட்டு வெளியேறுக",
+    "Leave Voice Room",
+    "Kural Araiyai Vittu VeliyaeRuga"
+  ],
+  "You left the voice room. Reconnect whenever you are ready.": [
+    "நீங்கள் குரல் அறையை விட்டு வெளியேறினீர்கள். தயாராகும்போது மீண்டும் இணையலாம்.",
+    "You left the voice room. Reconnect whenever you are ready.",
+    "Neengal kural araiyai vittu veliyaeRineergal. Thayaaraagumbodhu meendum inaiyalaam."
+  ],
+  "Could not connect to the voice room. Check your connection and try again.": [
+    "குரல் அறையுடன் இணைய முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
+    "Could not connect to the voice room. Check your connection and try again.",
+    "Kural araiyudan inaiya mudiyavillai. Inaippai saripaarthu meendum muyalavum."
+  ],
+  "Could not check voice room availability.": [
+    "குரல் அறை கிடைக்குமா எனப் பார்க்க முடியவில்லை.",
+    "Could not check voice room availability.",
+    "Kural arai kidaikkumaa enap paarkka mudiyavillai."
+  ],
+  "Microphone access was denied. Allow microphone permission in your browser and try again.": [
+    "ஒலிவாங்கி அனுமதி மறுக்கப்பட்டது. உங்கள் உலாவியில் ஒலிவாங்கி அனுமதியை வழங்கி மீண்டும் முயலவும்.",
+    "Microphone access was denied. Allow microphone permission in your browser and try again.",
+    "Oolivaangi anumadhi marukkappattadhu. Ungal ulaaviyil oolivaangi anumadhiyai vazhangi meendum muyalavum."
+  ],
+  "No microphone was found on this device. You can still join to listen.": [
+    "இந்தச் சாதனத்தில் ஒலிவாங்கி எதுவும் கிடைக்கவில்லை. கேட்க மட்டும் இணையலாம்.",
+    "No microphone was found on this device. You can still join to listen.",
+    "Indha saadhanathil oolivaangi edhuvum kidaikkavillai. Ketka mattum inaiyalaam."
+  ],
+  "Your microphone is busy or unavailable. Close other apps using it and try again.": [
+    "உங்கள் ஒலிவாங்கி பயன்பாட்டில் அல்லது கிடைக்கவில்லை. அதைப் பயன்படுத்தும் பிற செயலிகளை மூடி மீண்டும் முயலவும்.",
+    "Your microphone is busy or unavailable. Close other apps using it and try again.",
+    "Ungal oolivaangi payanpaattil alladhu kidaikkavillai. Adhai payanpaduthum pira seyaligalai moodi meendum muyalavum."
+  ],
+  "Could not start your microphone. You can still join to listen.": [
+    "உங்கள் ஒலிவாங்கியைத் தொடங்க முடியவில்லை. கேட்க மட்டும் இணையலாம்.",
+    "Could not start your microphone. You can still join to listen.",
+    "Ungal oolivaangiyai thodanga mudiyavillai. Ketka mattum inaiyalaam."
+  ],
+  "Today's Kural is waiting": [
+    "இன்றைய திருக்குறள் உங்களுக்காகக் காத்திருக்கிறது",
+    "Today's Kural is waiting",
+    "Indraiya Thirukkural ungalukkaga kaathirukkiradhu"
+  ],
+  "A new day, a new Kural. Take a quiet moment for today's Thirukkural.": [
+    "புதிய நாள், புதிய குறள். இன்றைய திருக்குறளுக்கு ஒரு அமைதியான நேரம் ஒதுக்குங்கள்.",
+    "A new day, a new Kural. Take a quiet moment for today's Thirukkural.",
+    "Pudhiya naal, pudhiya Kural. Indraiya Thirukkuralukku oru amaidhiyaana neram odhungungal."
+  ],
+  "Today's reading is still pending": [
+    "இன்றைய வாசிப்பு இன்னும் நிலுவையில் உள்ளது",
+    "Today's reading is still pending",
+    "Indraiya vaasippu innum nilaiyil ulladhu"
+  ],
+  "You haven't completed today's Kural yet. Take a moment to continue your reading journey!": [
+    "இன்றைய திருக்குறளை இன்னும் படிக்கவில்லை. உங்கள் வாசிப்புப் பயணத்தைத் தொடருங்கள்!",
+    "You haven't completed today's Kural yet. Take a moment to continue your reading journey!",
+    "Innaiku Kural innum padikkala! Ungal vaasippu payanathai thodarunga!"
+  ],
+  "Your reading streak is at risk": [
+    "உங்கள் வாசிப்புத் தொடர்ச்சி ஆபத்தில் உள்ளது",
+    "Your reading streak is at risk",
+    "Ungal vaasippu thodarchi aabathil ulladhu"
+  ],
+  "Keep your {streak}-day streak alive — today's Kural is still waiting for you.": [
+    "உங்கள் {streak} நாள் வாசிப்புத் தொடர்ச்சியைத் தொடர இன்றைய குறள் காத்திருக்கிறது.",
+    "Keep your {streak}-day streak alive — today's Kural is still waiting for you.",
+    "Ungal {streak} naal vaasippu thodarchiyai thodara indraiya Kural kaathirukkiradhu."
+  ],
+  "Today's Kural is complete. Your consistency is growing steadily.": [
+    "இன்றைய குறள் நிறைவடைந்தது. உங்கள் வாசிப்புத் தொடர்ச்சி தொடர்ந்து வளர்கிறது.",
+    "Today's Kural is complete. Your consistency is growing steadily.",
+    "Indraiya Kural niraivadaindhadhu. Ungal vaasippu thodarchi thodarndhu valargiradhu."
+  ],
+  "Milestone reached": [
+    "மைல்கல்லை எட்டியுள்ளீர்கள்",
+    "Milestone reached",
+    "Milestone reached"
+  ],
+  "You have completed Chapter {chapter} · {chapterName}. Continue your journey whenever you are ready.": [
+    "அதிகாரம் {chapter} · {chapterName} முழுவதும் படித்து முடித்துள்ளீர்கள். தயாராகும்போது பயணத்தைத் தொடருங்கள்.",
+    "You have completed Chapter {chapter} · {chapterName}. Continue your journey whenever you are ready.",
+    "Adhigaaram {chapter} · {chapterName} muzhuvadhuma padithu mudithulleergal. Thayaaraagumbodhu payanathai thodarungal."
+  ],
+  "You have completed {sectionName}. A beautiful milestone on your Thirukkural journey.": [
+    "{sectionName} முழுவதும் படித்து முடித்துள்ளீர்கள். இது உங்கள் திருக்குறள் பயணத்தின் அழகான மைல்கல்.",
+    "You have completed {sectionName}. A beautiful milestone on your Thirukkural journey.",
+    "{sectionName} muzhuvadhuma padithu mudithulleergal. Idhu ungal Thirukkural payanathin azhagana milestone."
+  ],
+  "Streak milestone": [
+    "தொடர்ச்சி மைல்கல்",
+    "Streak milestone",
+    "Thodarchi milestone"
+  ],
+  "You have kept your reading streak for {days} days. Consistency is its own reward.": [
+    "{days} நாட்கள் தொடர்ந்து வாசித்துள்ளீர்கள். நிலைத்த வாசிப்பே சிறந்த பரிசு.",
+    "You have kept your reading streak for {days} days. Consistency is its own reward.",
+    "{days} naalgal thodarndhu vaasithulleergal. Nilaiththa vaasippae sirandha parisu."
+  ],
+  "Journey milestone": [
+    "வாசிப்புப் பயண மைல்கல்",
+    "Journey milestone",
+    "Vaasippu payana milestone"
+  ],
+  "You have completed {percent}% of your Thirukkural reading journey.": [
+    "உங்கள் திருக்குறள் வாசிப்புப் பயணத்தில் {percent}% நிறைவடைந்துள்ளது.",
+    "You have completed {percent}% of your Thirukkural reading journey.",
+    "Ungal Thirukkural vaasippu payanathil {percent}% niraivadaindhuLLadhu."
+  ],
+  "New private circle invitation": [
+    "புதிய தனிப்பட்ட வட்ட அழைப்பு",
+    "New private circle invitation",
+    "Pudhiya thanippatta circle invitation"
+  ],
+  "You have been invited to join the private reading circle \"{circleName}\". Ask the circle owner for the invitation code.": [
+    "\"{circleName}\" என்ற தனிப்பட்ட வாசிப்பு வட்டத்தில் இணைய உங்களுக்கு அழைப்பு வந்துள்ளது. அழைப்புக் குறியீட்டை வட்ட உரிமையாளரிடம் கேளுங்கள்.",
+    "You have been invited to join the private reading circle \"{circleName}\". Ask the circle owner for the invitation code.",
+    "\"{circleName}\" private reading circle-il inaiya ungalukku invitation vandhulladhu. Invite code-ai circle owner-idam kelungal."
+  ],
+  "Circle reading update": [
+    "வட்ட வாசிப்புப் புதுப்பிப்பு",
+    "Circle reading update",
+    "Circle vaasippu update"
+  ],
+  "Notify a reader (optional)": [
+    "ஒரு வாசகர்க்கு அறிவிப்பு அனுப்புக (விரும்பினால்)",
+    "Notify a reader (optional)",
+    "Oru vaasagarkku arivippu anuppuga (virumbinaal)"
+  ],
+  "If this username belongs to a registered reader, they will receive an invitation notification in their notification centre. The invite code is never included.": [
+    "இந்தப் பயனர்பெயர் பதிவு செய்யப்பட்ட வாசகருக்குச் சொந்தமானது என்றால், அவர்கள் தங்கள் அறிவிப்பு மையத்தில் அழைப்பு அறிவிப்பைப் பெறுவார்கள். அழைப்புக் குறியீடு அதில் சேர்க்கப்படாது.",
+    "If this username belongs to a registered reader, they will receive an invitation notification in their notification centre. The invite code is never included.",
+    "Indha payanarpeyar padhivu seyyappatta vaasagarukku sondhamaana dhu endraal, avargal thangal arivippu maiyathil azhaippu arivippai peruvaargal. Azhaippu kuriyedu adhil serkkappadaadhu."
+  ],
+  "Everyone in \"{circleName}\" has completed today's shared Kural. Read together, grow together!": [
+    "\"{circleName}\" வட்டத்தில் உள்ள அனைவரும் இன்றைய பகிரப்பட்ட குறளைப் படித்து முடித்துள்ளனர். சேர்ந்து படிப்போம், ஒன்றாக வளர்வோம்!",
+    "Everyone in \"{circleName}\" has completed today's shared Kural. Read together, grow together!",
+    "\"{circleName}\" circle-il ulla anaivarum indraiya shared Kuralai padithu mudithullanar. Serndhu padippom, ondraaga valarvom!"
   ]
 } as const;

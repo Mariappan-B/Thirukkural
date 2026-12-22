@@ -19,7 +19,14 @@ const updateCircleSchema = z.object({
 
 const createInvitationSchema = z.object({
   expiresInHours: z.number().int().min(1).max(24 * 90).optional(),
-  maxUses: z.number().int().min(1).max(10).optional()
+  maxUses: z.number().int().min(1).max(10).optional(),
+  inviteUsername: z
+    .string()
+    .trim()
+    .min(3)
+    .max(32)
+    .regex(/^[a-zA-Z0-9._-]+$/, 'Username may only contain letters, numbers, dots, underscores, or hyphens.')
+    .optional()
 });
 
 const joinCircleSchema = z.object({
