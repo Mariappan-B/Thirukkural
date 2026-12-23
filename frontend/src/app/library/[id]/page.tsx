@@ -1,12 +1,12 @@
 'use client';
 
-
 import { useI18n } from '@/i18n';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import { ApiError, apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import type { KuralItem } from '@/lib/types';
 import {
   CommentarySection,
@@ -15,12 +15,14 @@ import {
   ManuscriptError,
   ManuscriptLoading,
   OolaichuvadiPage,
-  PalmLeafCard
+  PalmLeafCard,
+  SignInPrompt
 } from '@/components/oolaichuvadi';
 
 export default function KuralDetailPage() {
   const { t, errorKey } = useI18n();
   const params = useParams<{ id: string }>();
+  const { user, loading: authLoading } = useAuth();
   const kuralNumber = Number(params.id);
   const [kural, setKural] = useState<KuralItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,34 +44,44 @@ export default function KuralDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [kuralNumber]);
+  }, [kuralNumber, errorKey]);
 
   useEffect(() => {
-    void loadKural();
-  }, [loadKural]);
+    if (!authLoading && user) {
+      void loadKural();
+    }
+  }, [authLoading, user, loadKural]);
 
   return (
     <OolaichuvadiPage
-      eyebrow={t("Library Reading View")}
+      eyebrow={t('Library Reading View')}
       title={kural ? `${t('குறள்')} ${kural.number}` : t('திருக்குறள்')}
-      subtitle={kural ? `${kural.section.nameTa} · ${t('அதிகாரம்')} ${kural.chapter.number}: ${kural.chapter.nameTa}` : undefined}
+      subtitle={
+        kural
+          ? `${kural.section.nameTa} · ${t('அதிகாரம்')} ${kural.chapter.number}: ${kural.chapter.nameTa}`
+          : undefined
+      }
       maxWidth="reading"
       action={
-        <Link
-          href="/library"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-manuscript-dark border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-3 py-2 rounded-sm"
-        >
+        <Link href="/library" className="btn btn-secondary btn-sm">
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("Back to Index")}
+          {t('Back to Index')}
         </Link>
       }
     >
-      {loading ? <ManuscriptLoading /> : null}
-      {error ? <ManuscriptError message={t(error)} onRetry={() => void loadKural()} /> : null}
+      {authLoading ? (
+        <ManuscriptLoading />
+      ) : !user ? (
+        <SignInPrompt feature={t('Library Reading View')} />
+      ) : loading ? (
+        <ManuscriptLoading />
+      ) : error ? (
+        <ManuscriptError message={t(error)} onRetry={() => void loadKural()} />
+      ) : null}
 
-      {kural ? (
+      {user && kural ? (
         <div className="space-y-6">
-          <PalmLeafCard variant="surface" withBindingHoles>
+          <PalmLeafCard variant="surface" withBindingHoles className="relative">
             <KuralVerse kural={kural} />
 
             <ManuscriptDivider />
@@ -78,34 +90,34 @@ export default function KuralDetailPage() {
 
             <ManuscriptDivider />
 
-            <p className="text-center text-xs text-manuscript-muted">
-              {t("Viewing Kurals in the library does not automatically mark them as read or affect your daily streak.")}
+            <p className="text-center text-xs text-manuscript-muted leading-relaxed">
+              {t(
+                'Viewing Kurals in the library does not automatically mark them as read or affect your daily streak.'
+              )}
             </p>
           </PalmLeafCard>
 
           <nav
-            aria-label={t("Kural pagination")}
+            aria-label={t('Kural pagination')}
             className="flex items-center justify-between gap-3"
           >
             {kural.prevKural ? (
-              <Link
-                href={`/library/${kural.prevKural}`}
-                className="inline-flex items-center gap-2 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-4 py-2.5 text-sm font-medium text-manuscript-ink"
-              >
+              <Link href={`/library/${kural.prevKural}`} className="btn btn-secondary btn-sm">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                {t("குறள்")} {kural.prevKural}
+                {t('குறள்')} {kural.prevKural}
               </Link>
-            ) : <span />}
+            ) : (
+              <span />
+            )}
 
             {kural.nextKural ? (
-              <Link
-                href={`/library/${kural.nextKural}`}
-                className="inline-flex items-center gap-2 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-4 py-2.5 text-sm font-medium text-manuscript-ink"
-              >
-                {t("குறள்")} {kural.nextKural}
+              <Link href={`/library/${kural.nextKural}`} className="btn btn-secondary btn-sm">
+                {t('குறள்')} {kural.nextKural}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            ) : <span />}
+            ) : (
+              <span />
+            )}
           </nav>
         </div>
       ) : null}

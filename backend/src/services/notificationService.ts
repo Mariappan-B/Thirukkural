@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import type { PrismaClient } from '#prisma';
 import { env } from '../config/env.js';
 import {

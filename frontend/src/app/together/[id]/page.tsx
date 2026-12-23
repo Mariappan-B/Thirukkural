@@ -73,7 +73,7 @@ export default function CircleDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [circleId]);
+  }, [circleId, errorKey]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -194,10 +194,7 @@ export default function CircleDetailPage() {
       }
       maxWidth="wide"
       action={
-        <Link
-          href="/together"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-manuscript-dark border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-3 py-2 rounded-sm"
-        >
+        <Link href="/together" className="btn btn-secondary btn-sm">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t("All Circles")}
         </Link>
@@ -383,7 +380,7 @@ export default function CircleDetailPage() {
                           type="button"
                           disabled={submittingId === item.assignmentId}
                           onClick={() => void handleComplete(item.assignmentId)}
-                          className="shrink-0 text-xs font-medium rounded-sm border border-manuscript-dark bg-manuscript-accent text-manuscript-surface px-3 py-1.5 hover:bg-manuscript-dark cursor-pointer disabled:opacity-60"
+                          className="btn btn-primary btn-sm shrink-0"
                         >
                           {submittingId === item.assignmentId ? t('Saving…') : t('Mark Read')}
                         </button>
@@ -437,7 +434,7 @@ export default function CircleDetailPage() {
                   type="button"
                   disabled={creatingInvite}
                   onClick={() => void handleCreateInvite()}
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-sm bg-manuscript-accent hover:bg-manuscript-dark text-manuscript-surface border border-manuscript-dark px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-60"
+                  className="btn btn-primary btn-sm shrink-0"
                 >
                   {creatingInvite ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
                   {t("Generate Invite Code")}
@@ -453,7 +450,7 @@ export default function CircleDetailPage() {
                   maxLength={32}
                   autoComplete="off"
                   placeholder={t("Username")}
-                  className="rounded-sm border border-manuscript-border bg-manuscript-surface px-3 py-2 text-sm text-manuscript-ink"
+                  className="field-input"
                 />
                 <span className="font-normal text-[11px] text-manuscript-muted leading-relaxed">
                   {t("If this username belongs to a registered reader, they will receive an invitation notification in their notification centre. The invite code is never included.")}
@@ -473,7 +470,7 @@ export default function CircleDetailPage() {
                   <button
                     type="button"
                     onClick={() => void handleCopyCode(newlyCreatedCode)}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-surface px-3 py-2 text-xs font-medium text-manuscript-ink cursor-pointer"
+                    className="btn btn-secondary btn-sm"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     {copied ? t("Copied") : t("Copy Code")}
@@ -558,20 +555,12 @@ export default function CircleDetailPage() {
           {/* Circle Management Actions */}
           <div className="flex justify-end">
             {circle.myRole === 'OWNER' ? (
-              <button
-                type="button"
-                onClick={() => void handleDeleteCircle()}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-dark/60 bg-manuscript-card hover:bg-manuscript-dark hover:text-manuscript-surface px-4 py-2 text-xs font-medium text-manuscript-dark cursor-pointer transition-colors"
-              >
+              <button type="button" onClick={() => void handleDeleteCircle()} className="btn btn-danger btn-sm">
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("Delete Reading Circle")}
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => void handleLeaveCircle()}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-4 py-2 text-xs font-medium text-manuscript-dark cursor-pointer"
-              >
+              <button type="button" onClick={() => void handleLeaveCircle()} className="btn btn-secondary btn-sm">
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("Leave Circle")}
               </button>

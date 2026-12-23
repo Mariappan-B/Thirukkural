@@ -9,7 +9,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "i18n:generate": "node scripts/generate-messages.cjs"
+    "i18n:generate": "node scripts/generate-messages.cjs",
+    "audit:kurals": "node scripts/audit-kurals.cjs",
+    "report:kurals": "node scripts/report-kural-exceptions.cjs"
   },
   "dependencies": {
     "livekit-client": "^2.26.3",

@@ -1,5 +1,8 @@
 export { OolaichuvadiPage } from './OolaichuvadiPage';
+export { AppShell } from './AppShell';
+export { LogoMark } from './LogoMark';
 export { PalmLeafCard } from './PalmLeafCard';
+export { KuralCouplet } from './KuralCouplet';
 export { KuralVerse } from './KuralVerse';
 export { CommentarySection } from './CommentarySection';
 export { ManuscriptDivider } from './ManuscriptDivider';

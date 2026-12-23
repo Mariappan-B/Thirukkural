@@ -102,11 +102,7 @@ export default function ProfilePage() {
                   {t("Member since")} {formatDate(user.createdAt)} {t("· Timezone:")} {user.timezone}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-bg px-4 py-2 text-xs font-medium text-manuscript-ink cursor-pointer"
-              >
+              <button type="button" onClick={() => void handleLogout()} className="btn btn-secondary btn-sm">
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("Sign Out")}
               </button>
@@ -151,20 +147,21 @@ export default function ProfilePage() {
             </h2>
             <form onSubmit={handleChangePassword} className="space-y-3 max-w-md">
               <div>
-                <label htmlFor="cur-pw" className="block text-xs font-medium text-manuscript-muted mb-1">
+                <label htmlFor="cur-pw" className="field-label">
                   {t("Current Password")}
                 </label>
                 <input
                   id="cur-pw"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-sm border border-manuscript-border bg-manuscript-bg px-3 py-2 text-sm text-manuscript-ink"
+                  className="field-input"
                 />
               </div>
               <div>
-                <label htmlFor="new-pw" className="block text-xs font-medium text-manuscript-muted mb-1">
+                <label htmlFor="new-pw" className="field-label">
                   {t("New Password (min 8 characters)")}
                 </label>
                 <input
@@ -173,9 +170,10 @@ export default function ProfilePage() {
                   required
                   minLength={8}
                   maxLength={128}
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-sm border border-manuscript-border bg-manuscript-bg px-3 py-2 text-sm text-manuscript-ink"
+                  className="field-input"
                 />
               </div>
               {pwError ? (
@@ -187,11 +185,7 @@ export default function ProfilePage() {
                   {t(pwMessage)}
                 </p>
               ) : null}
-              <button
-                type="submit"
-                disabled={pwSaving}
-                className="inline-flex items-center gap-2 rounded-sm bg-manuscript-accent hover:bg-manuscript-dark text-manuscript-surface border border-manuscript-dark px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-60"
-              >
+              <button type="submit" disabled={pwSaving} className="btn btn-primary">
                 {pwSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                 {t("Update Password")}
               </button>
@@ -208,16 +202,17 @@ export default function ProfilePage() {
             </p>
             <form onSubmit={handleDeleteAccount} className="space-y-3 max-w-md">
               <div>
-                <label htmlFor="del-pw" className="block text-xs font-medium text-manuscript-muted mb-1">
+                <label htmlFor="del-pw" className="field-label">
                   {t("Confirm with your password")}
                 </label>
                 <input
                   id="del-pw"
                   type="password"
                   required
+                  autoComplete="current-password"
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
-                  className="w-full rounded-sm border border-manuscript-border bg-manuscript-bg px-3 py-2 text-sm text-manuscript-ink"
+                  className="field-input"
                 />
               </div>
               {deleteError ? (
@@ -226,7 +221,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={deleting}
-                className="inline-flex items-center gap-2 rounded-sm border border-manuscript-dark bg-manuscript-bg hover:bg-manuscript-dark hover:text-manuscript-surface text-manuscript-dark px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-60 transition-colors"
+                className="btn btn-danger"
               >
                 {deleting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

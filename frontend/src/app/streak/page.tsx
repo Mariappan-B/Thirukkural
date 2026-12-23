@@ -18,6 +18,7 @@ import { useAuth } from '@/lib/auth-context';
 import type { ReadingCalendarDay, ReadingCalendarResponse } from '@/lib/types';
 import { shiftMonth } from '@/lib/format';
 import {
+  KuralCouplet,
   ManuscriptError,
   ManuscriptLoading,
   OolaichuvadiPage,
@@ -26,6 +27,7 @@ import {
   SignInPrompt,
   StreakCalendar
 } from '@/components/oolaichuvadi';
+import { hasKuralCouplet } from '@/lib/kural';
 
 export default function StreakPage() {
   const { t, formatDate, errorKey } = useI18n();
@@ -54,7 +56,7 @@ export default function StreakPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [errorKey]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -103,65 +105,66 @@ export default function StreakPage() {
         <ManuscriptError message={t(error)} onRetry={() => void loadData(calendar?.month)} />
       ) : calendar ? (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            <PalmLeafCard variant="surface" className="text-center p-4">
-              <Flame className="h-5 w-5 text-manuscript-accent mx-auto mb-1" aria-hidden="true" />
-              <p className="font-serif text-3xl font-semibold text-manuscript-ink tabular-nums">
-                {calendar.stats.currentStreak}
-              </p>
-              <p className="text-xs text-manuscript-muted mt-0.5">{t("Current Streak")}</p>
-            </PalmLeafCard>
-
-            <PalmLeafCard variant="surface" className="text-center p-4">
-              <Award className="h-5 w-5 text-manuscript-accent mx-auto mb-1" aria-hidden="true" />
-              <p className="font-serif text-3xl font-semibold text-manuscript-ink tabular-nums">
-                {calendar.stats.longestStreak}
-              </p>
-              <p className="text-xs text-manuscript-muted mt-0.5">{t("Longest Streak")}</p>
-            </PalmLeafCard>
-
-            <PalmLeafCard variant="surface" className="text-center p-4">
-              <CheckCircle2 className="h-5 w-5 text-manuscript-accent mx-auto mb-1" aria-hidden="true" />
-              <p className="font-serif text-3xl font-semibold text-manuscript-ink tabular-nums">
-                {calendar.stats.totalCompletedDays}
-              </p>
-              <p className="text-xs text-manuscript-muted mt-0.5">{t("Total Completed Days")}</p>
-            </PalmLeafCard>
-
-            <PalmLeafCard variant="surface" className="text-center p-4">
-              <Lock className="h-5 w-5 text-manuscript-accent mx-auto mb-1" aria-hidden="true" />
-              <p className="font-serif text-3xl font-semibold text-manuscript-ink tabular-nums">
-                {calendar.stats.totalMissedDays}
-              </p>
-              <p className="text-xs text-manuscript-muted mt-0.5">{t("Total Missed Days")}</p>
-            </PalmLeafCard>
-
-            <PalmLeafCard variant="surface" className="text-center p-4">
-              <CalendarDays className="h-5 w-5 text-manuscript-accent mx-auto mb-1" aria-hidden="true" />
-              <p className="font-serif text-3xl font-semibold text-manuscript-ink tabular-nums">
-                {calendar.stats.monthlyCompletionPercent}%
-              </p>
-              <p className="text-xs text-manuscript-muted mt-0.5">{t("Monthly Completion")}</p>
-            </PalmLeafCard>
-
-            <PalmLeafCard variant="surface" className="text-center p-4">
-              <Percent className="h-5 w-5 text-manuscript-accent mx-auto mb-1" aria-hidden="true" />
-              <p className="font-serif text-3xl font-semibold text-manuscript-ink tabular-nums">
-                {calendar.stats.overallConsistencyPercent}%
-              </p>
-              <p className="text-xs text-manuscript-muted mt-0.5">{t("Overall Consistency")}</p>
-            </PalmLeafCard>
-          </div>
+          <PalmLeafCard variant="surface" className="p-0 overflow-hidden">
+            <div className="grid grid-cols-2 divide-x divide-y divide-manuscript-border/50 sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+              {[
+                {
+                  label: 'Current Streak',
+                  value: calendar.stats.currentStreak,
+                  icon: Flame
+                },
+                {
+                  label: 'Longest Streak',
+                  value: calendar.stats.longestStreak,
+                  icon: Award
+                },
+                {
+                  label: 'Total Completed Days',
+                  value: calendar.stats.totalCompletedDays,
+                  icon: CheckCircle2
+                },
+                {
+                  label: 'Total Missed Days',
+                  value: calendar.stats.totalMissedDays,
+                  icon: Lock
+                },
+                {
+                  label: 'Monthly Completion',
+                  value: `${calendar.stats.monthlyCompletionPercent}%`,
+                  icon: CalendarDays
+                },
+                {
+                  label: 'Overall Consistency',
+                  value: `${calendar.stats.overallConsistencyPercent}%`,
+                  icon: Percent
+                }
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.label} className="px-4 py-4 text-center">
+                    <Icon className="h-4 w-4 text-manuscript-accent mx-auto mb-1.5" aria-hidden="true" />
+                    <p className="font-serif text-2xl sm:text-[1.7rem] font-semibold text-manuscript-ink tabular-nums leading-tight">
+                      {item.value}
+                    </p>
+                    <p className="text-[11px] text-manuscript-muted mt-1 leading-snug">
+                      {t(item.label)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </PalmLeafCard>
 
           <PalmLeafCard variant="card" className="space-y-3">
             <ReadingProgress
               completed={calendar.stats.totalCompleted}
               total={1330}
-              label={t("Journey through all 1,330 Kurals")}
+              label={t('Journey through all 1,330 Kurals')}
             />
             <p className="text-xs text-manuscript-muted inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("Last on-time reading:")} {formatDate(calendar.stats.lastCompletedAssignedDate)} {t("· Timezone:")} {calendar.timezone}
+              {t('Last on-time reading:')} {formatDate(calendar.stats.lastCompletedAssignedDate)}{' '}
+              {t('· Timezone:')} {calendar.timezone}
             </p>
           </PalmLeafCard>
 
@@ -245,11 +248,14 @@ export default function StreakPage() {
                       {selectedDay.section ? (
                         <p className="text-xs text-manuscript-muted">{selectedDay.section.nameTa}</p>
                       ) : null}
-                      {selectedDay.line1Ta || selectedDay.line2Ta ? (
-                        <p lang="ta" className="font-serif text-sm leading-relaxed text-manuscript-ink pt-1">
-                          {selectedDay.line1Ta}
-                          {selectedDay.line2Ta ? ` ${selectedDay.line2Ta}` : ''}
-                        </p>
+                      {hasKuralCouplet(selectedDay.line1Ta, selectedDay.line2Ta) ? (
+                        <div className="pt-2">
+                          <KuralCouplet
+                            line1Ta={selectedDay.line1Ta}
+                            line2Ta={selectedDay.line2Ta}
+                            compact
+                          />
+                        </div>
                       ) : null}
                       {selectedDay.completedDate ? (
                         <p className="text-xs text-manuscript-muted pt-1">
@@ -261,10 +267,7 @@ export default function StreakPage() {
 
                   <div className="flex flex-wrap gap-2 pt-1">
                     {selectedDay.status === 'TODAY_PENDING' ? (
-                      <Link
-                        href="/"
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-manuscript-accent hover:bg-manuscript-dark text-manuscript-surface border border-manuscript-dark px-3 py-2 text-xs font-medium"
-                      >
+                      <Link href="/" className="btn btn-primary btn-sm">
                         {t("Open Today's Kural")}
                       </Link>
                     ) : null}
@@ -273,7 +276,7 @@ export default function StreakPage() {
                         type="button"
                         disabled={recoveringId === selectedDay.assignmentId}
                         onClick={() => void handleRecover(selectedDay)}
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-manuscript-accent hover:bg-manuscript-dark text-manuscript-surface border border-manuscript-dark px-3 py-2 text-xs font-medium cursor-pointer disabled:opacity-60"
+                        className="btn btn-primary btn-sm"
                       >
                         {recoveringId === selectedDay.assignmentId ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -286,9 +289,9 @@ export default function StreakPage() {
                     {selectedDay.kuralNumber !== null ? (
                       <Link
                         href={`/library/${selectedDay.kuralNumber}`}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-surface hover:bg-manuscript-card px-3 py-2 text-xs font-medium text-manuscript-dark"
+                        className="btn btn-secondary btn-sm"
                       >
-                        {t("Open Kural")}
+                        {t('Open Kural')}
                       </Link>
                     ) : null}
                   </div>

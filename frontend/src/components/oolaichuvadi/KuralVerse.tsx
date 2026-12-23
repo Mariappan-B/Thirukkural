@@ -5,35 +5,35 @@ import React from 'react';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import type { KuralItem } from '@/lib/types';
+import { hasKuralCouplet } from '@/lib/kural';
+import { KuralCouplet } from './KuralCouplet';
 
 interface KuralVerseProps {
   kural: Pick<KuralItem, 'number' | 'line1Ta' | 'line2Ta' | 'section' | 'chapter' | 'sourceUrl' | 'contentStatus'>;
   compact?: boolean;
   linkToDetail?: boolean;
+  /** Hide the section/chapter metadata row when the surrounding card already shows it. */
+  hideMeta?: boolean;
 }
 
 /**
- * Renders the central two-line Thirukkural couplet in Noto Serif Tamil
- * with generous line height so Tamil vowel signs never clip or collide.
+ * Displays the Kural identification, section and chapter, and the couplet through
+ * the centralised KuralCouplet renderer. All Kural locations use this component
+ * or KuralCouplet directly so the two-line 4 + 3 presentation is consistent.
  */
-export function KuralVerse({ kural, compact = false, linkToDetail = false }: KuralVerseProps) {
+export function KuralVerse({
+  kural,
+  compact = false,
+  linkToDetail = false,
+  hideMeta = false
+}: KuralVerseProps) {
   const { t } = useI18n();
-  const hasCouplet = Boolean(kural.line1Ta?.trim() && kural.line2Ta?.trim());
+  const hasCouplet = hasKuralCouplet(kural.line1Ta, kural.line2Ta);
 
   const verseContent = hasCouplet ? (
-    <blockquote
-      lang="ta"
-      className={`font-serif text-manuscript-ink text-center ${
-        compact
-          ? 'text-lg sm:text-xl leading-[1.9]'
-          : 'text-xl sm:text-[26px] md:text-[28px] leading-[1.95] sm:leading-[2.05]'
-      }`}
-    >
-      <span className="block">{kural.line1Ta}</span>
-      <span className="block mt-1">{kural.line2Ta}</span>
-    </blockquote>
+    <KuralCouplet line1Ta={kural.line1Ta} line2Ta={kural.line2Ta} compact={compact} />
   ) : (
-    <div className="text-center py-4 px-3 border border-dashed border-manuscript-border rounded-sm bg-manuscript-bg/50">
+    <div className="text-center py-5 px-4 border border-dashed border-manuscript-border bg-manuscript-bg/45">
       <p className="font-serif text-base sm:text-lg text-manuscript-ink leading-[1.75]">
         {t('இந்தக் குறள் விரைவில் கிடைக்கும்')}
       </p>
@@ -50,27 +50,34 @@ export function KuralVerse({ kural, compact = false, linkToDetail = false }: Kur
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-manuscript-muted">
-        <span className="font-semibold text-manuscript-accent tracking-wide">
-          {t("குறள்")} {kural.number}
-        </span>
-        <span aria-hidden="true" className="text-manuscript-border">•</span>
-        <span>{kural.section.nameTa}</span>
-        <span aria-hidden="true" className="text-manuscript-border">•</span>
-        <span>
-          {t("அதிகாரம்")} {kural.chapter.number}: {kural.chapter.nameTa}
-        </span>
-      </div>
+    <div className={compact ? 'space-y-3' : 'space-y-5'}>
+      {!hideMeta ? (
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-manuscript-muted">
+          <span className="font-semibold uppercase tracking-[0.16em] text-manuscript-accent">
+            {t("குறள்")} {kural.number}
+          </span>
+          <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-manuscript-border inline-block" />
+          <span lang="ta">{kural.section.nameTa}</span>
+          <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-manuscript-border inline-block" />
+          <span>
+            {t("அதிகாரம்")} {kural.chapter.number}:{' '}
+            <span lang="ta" className="font-serif text-manuscript-ink">
+              {kural.chapter.nameTa}
+            </span>
+          </span>
+        </div>
+      ) : null}
 
       {linkToDetail ? (
-        <Link href={`/library/${kural.number}`} className="block hover:opacity-85 transition-opacity">
+        <Link
+          href={`/library/${kural.number}`}
+          className="block transition-opacity hover:opacity-80 focus-visible:rounded-sm"
+        >
           {verseContent}
         </Link>
       ) : (
         verseContent
       )}
-
     </div>
   );
 }

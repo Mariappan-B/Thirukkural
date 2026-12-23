@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ApiError, apiFetch } from './api';
+import { apiFetch } from './api';
 import type { UserStats, UserSummary } from './types';
 
 interface AuthContextValue {
@@ -25,11 +25,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await apiFetch<{ user: UserSummary; stats: UserStats }>('/api/auth/me');
       setUser(data.user);
       setStats(data.stats);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        setUser(null);
-        setStats(null);
-      }
+    } catch {
+      // Any failed verification (expired/invalid session, revoked cookie, or
+      // server error) must not leave previously authenticated UI state visible.
+      setUser(null);
+      setStats(null);
     } finally {
       setLoading(false);
     }

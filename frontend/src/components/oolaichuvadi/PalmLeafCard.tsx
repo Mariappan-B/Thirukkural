@@ -8,7 +8,7 @@ interface PalmLeafCardProps {
 }
 
 /**
- * Core palm-leaf manuscript container with double-ruled engraved border.
+ * Core palm-leaf manuscript container with an engraved double-ruled frame.
  * Optional binding-hole motifs recall traditional bound ஓலைச்சுவடி leaves.
  */
 export function PalmLeafCard({
@@ -22,7 +22,7 @@ export function PalmLeafCard({
   return (
     <div
       className={`oolaichuvadi-leaf leaf-enter rounded-sm ${surfaceClass} ${
-        withBindingHoles ? 'px-7 py-6 sm:px-14 sm:py-9' : 'p-5 sm:p-7'
+        withBindingHoles ? 'px-5 py-5 sm:px-14 sm:py-10' : 'p-5 sm:p-7'
       } ${className}`}
     >
       {withBindingHoles ? (

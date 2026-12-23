@@ -46,44 +46,75 @@ blockquote[lang="ta"], [lang="ta"] {
   font-family: var(--font-tamil-serif), "Noto Serif Tamil", serif;
 }
 
+/* Kural couplets always use the Tamil serif face, in every interface language. */
+.kural-couplet,
+.kural-couplet .kural-line {
+  font-family: var(--font-tamil-serif), "Noto Serif Tamil", Georgia, serif;
+}
+
 body {
-  /* Subtle horizontal palm-leaf grain inspired by traditional ஓலைச்சுவடி */
+  /* Subtle horizontal palm-leaf grain and a restrained warm vignette. */
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(128, 85, 46, 0.022) 0px,
-      rgba(128, 85, 46, 0.022) 1px,
+      rgba(112, 87, 58, 0.02) 0px,
+      rgba(112, 87, 58, 0.02) 1px,
       transparent 1px,
-      transparent 4px
+      transparent 5px
     ),
-    radial-gradient(ellipse at top, rgba(243, 232, 206, 0.55), transparent 68%),
-    linear-gradient(180deg, #ede0c0 0%, #e9d9b5 50%, #e4d2aa 100%);
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(243, 232, 206, 0.72), transparent 70%),
+    linear-gradient(180deg, #ece0c4 0%, #e9d9b5 46%, #e4d2aa 100%);
   background-attachment: fixed;
 }
 
-/* Engraved manuscript double frame */
+/* Engraved manuscript frame with a faint corner tick. */
 .oolaichuvadi-leaf {
   position: relative;
   border: 1px solid #a98b5e;
   box-shadow:
-    inset 0 0 0 3px rgba(243, 232, 206, 0.55),
-    inset 0 0 0 4px rgba(169, 139, 94, 0.38),
-    0 2px 6px rgba(73, 50, 31, 0.06);
+    inset 0 0 0 3px rgba(243, 232, 206, 0.5),
+    inset 0 0 0 4px rgba(169, 139, 94, 0.34),
+    0 1px 2px rgba(73, 50, 31, 0.05),
+    0 8px 24px -18px rgba(73, 50, 31, 0.35);
 }
 
-/* Traditional palm-leaf fiber wash on reading surfaces */
+.oolaichuvadi-leaf::before,
+.oolaichuvadi-leaf::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.oolaichuvadi-leaf::before {
+  top: 7px;
+  left: 7px;
+  border-top: 1px solid #80552e;
+  border-left: 1px solid #80552e;
+}
+.oolaichuvadi-leaf::after {
+  right: 7px;
+  bottom: 7px;
+  border-right: 1px solid #80552e;
+  border-bottom: 1px solid #80552e;
+}
+
+/* Traditional palm-leaf fiber wash on reading surfaces. */
 .oolaichuvadi-surface {
   background-color: #f3e8ce;
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(112, 87, 58, 0.018) 0px,
-    rgba(112, 87, 58, 0.018) 1px,
-    transparent 1px,
-    transparent 5px
-  );
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(112, 87, 58, 0.016) 0px,
+      rgba(112, 87, 58, 0.016) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(180deg, rgba(255, 251, 240, 0.42), rgba(243, 232, 206, 0) 42%);
 }
 
-/* Card surface for supporting content */
+/* Supporting card surface. */
 .oolaichuvadi-card {
   background-color: #e2d0a8;
   background-image: repeating-linear-gradient(
@@ -95,13 +126,179 @@ body {
   );
 }
 
-/* Accessible focus outlines matching the manuscript palette */
+/* Small-caps editorial label. */
+.manuscript-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #80552e;
+}
+
+/* Buttons: restrained, square-cornered, literary. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+.btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background-color: #80552e;
+  border-color: #49321f;
+  color: #f3e8ce;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: #49321f;
+}
+.btn-secondary {
+  background-color: rgba(243, 232, 206, 0.72);
+  border-color: #a98b5e;
+  color: #382719;
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: #e2d0a8;
+}
+.btn-danger {
+  background-color: rgba(243, 232, 206, 0.55);
+  border-color: #49321f;
+  color: #382719;
+}
+.btn-danger:hover:not(:disabled) {
+  background-color: #49321f;
+  color: #f3e8ce;
+}
+.btn-quiet {
+  background-color: transparent;
+  border-color: transparent;
+  color: #70573a;
+}
+.btn-quiet:hover:not(:disabled) {
+  color: #382719;
+  background-color: rgba(243, 232, 206, 0.55);
+}
+.btn-sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.75rem;
+}
+
+/* Form fields. */
+.field-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #49321f;
+}
+.field-input {
+  width: 100%;
+  border-radius: 2px;
+  border: 1px solid rgba(169, 139, 94, 0.9);
+  background-color: rgba(243, 232, 206, 0.78);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #382719;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.field-input--with-icon {
+  padding-left: 2.5rem;
+}
+.field-input::placeholder {
+  color: rgba(112, 87, 58, 0.62);
+}
+.field-input:focus {
+  background-color: #f3e8ce;
+  border-color: #80552e;
+}
+.field-input:disabled {
+  opacity: 0.55;
+}
+
+/* Kural couplet: exactly two lines, shared left edge, fluid sizing, no wrap.
+   The base size lives on the blockquote so the measured auto-fit can scale
+   both lines together while keeping their start positions aligned. */
+.kural-couplet {
+  max-width: 100%;
+  font-size: clamp(1rem, 2.9vw + 0.32rem, 1.85rem);
+  line-height: 1.9;
+}
+.kural-couplet--compact {
+  font-size: clamp(0.92rem, 2.2vw + 0.3rem, 1.32rem);
+  line-height: 1.85;
+}
+.kural-couplet__lines {
+  display: inline-block;
+  max-width: 100%;
+  text-align: left;
+  vertical-align: top;
+}
+.kural-line {
+  display: block;
+  white-space: nowrap;
+  font-size: 1em;
+  line-height: inherit;
+  letter-spacing: 0.004em;
+  text-wrap: nowrap;
+}
+/* Audited source exceptions keep their original two lines verbatim; both
+   lines still share the left edge and auto-fit without wrapping. */
+.kural-line--fallback {
+  font-size: 0.96em;
+}
+
+/* Decorative hairlines around section numerals. */
+.manuscript-index-number {
+  font-family: var(--font-tamil-serif), Georgia, serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  color: #80552e;
+}
+
+/* Mobile-first touch and readability refinements. */
+@media (max-width: 640px) {
+  .btn {
+    min-height: 2.75rem;
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.8125rem;
+  }
+  .field-input {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  select {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  .manuscript-eyebrow {
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Accessible focus outlines matching the manuscript palette. */
 :focus-visible {
   outline: 2px solid #80552e;
   outline-offset: 2px;
 }
 
-/* Selection tone */
+/* Selection tone. */
 ::selection {
   background-color: rgba(128, 85, 46, 0.22);
   color: #382719;
@@ -122,7 +319,7 @@ body {
   animation: leafFadeIn 220ms ease-out both;
 }
 
-/* Winding learning journey path */
+/* Winding learning journey path. */
 .journey-path {
   --path-amplitude: clamp(1.5rem, 16vw, 7rem);
 }
@@ -140,5 +337,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .leaf-enter {
     animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

@@ -23,7 +23,7 @@ export function ReadingProgress({
   return (
     <div className={`space-y-2 ${className}`}>
       {(label || sublabel) ? (
-        <div className="flex items-baseline justify-between gap-3 text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
           <span className="font-medium text-manuscript-ink">{label ? t(label) : ''}</span>
           <span className="text-xs text-manuscript-muted tabular-nums">
             {sublabel ? t(sublabel) : `${completed} / ${total} (${percent}%)`}
@@ -36,10 +36,10 @@ export function ReadingProgress({
         aria-valuemin={0}
         aria-valuemax={safeTotal}
         aria-label={t(label ?? 'Reading progress')}
-        className="h-2 w-full rounded-sm border border-manuscript-border/80 bg-manuscript-bg overflow-hidden"
+        className="h-1.5 w-full rounded-sm border border-manuscript-border/70 bg-manuscript-bg/70 overflow-hidden"
       >
         <div
-          className="h-full bg-manuscript-accent transition-all duration-300"
+          className="h-full bg-manuscript-accent transition-[width] duration-500 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>

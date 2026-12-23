@@ -45,6 +45,7 @@ export function createKuralRouter(
 
   router.get(
     '/kurals/validation',
+    requireAuth,
     asyncHandler(async (_req, res) => {
       const summary = await kuralService.getValidationSummary();
       res.status(200).json(summary);
@@ -53,6 +54,7 @@ export function createKuralRouter(
 
   router.get(
     '/kurals',
+    requireAuth,
     validateQuery(listKuralsQuerySchema),
     asyncHandler(async (req, res) => {
       const query = (req as Request & { validatedQuery: z.infer<typeof listKuralsQuerySchema> }).validatedQuery;
@@ -63,6 +65,7 @@ export function createKuralRouter(
 
   router.get(
     '/kurals/:id',
+    requireAuth,
     asyncHandler(async (req, res) => {
       const id = Number(req.params.id);
       if (!Number.isInteger(id)) {
@@ -75,6 +78,7 @@ export function createKuralRouter(
 
   router.get(
     '/sections',
+    requireAuth,
     asyncHandler(async (_req, res) => {
       const sections = await kuralService.getSections();
       res.status(200).json({ items: sections });
@@ -83,6 +87,7 @@ export function createKuralRouter(
 
   router.get(
     '/chapters',
+    requireAuth,
     validateQuery(chaptersQuerySchema),
     asyncHandler(async (req, res) => {
       const query = (req as Request & { validatedQuery: z.infer<typeof chaptersQuerySchema> }).validatedQuery;
@@ -93,6 +98,7 @@ export function createKuralRouter(
 
   router.get(
     '/chapters/:id/kurals',
+    requireAuth,
     asyncHandler(async (req, res) => {
       const id = Number(req.params.id);
       if (!Number.isInteger(id)) {

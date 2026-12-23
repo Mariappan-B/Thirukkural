@@ -418,7 +418,7 @@ export default function NotificationsPage() {
                   type="button"
                   onClick={() => void markAllRead()}
                   disabled={markingAll || unreadCount === 0}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-3 py-2 text-xs font-medium text-manuscript-dark cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn btn-secondary btn-sm"
                 >
                   {markingAll ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -514,7 +514,7 @@ export default function NotificationsPage() {
                                 type="button"
                                 disabled={busyNotificationId === item.id}
                                 onClick={() => void markRead(item)}
-                                className="inline-flex items-center gap-1 rounded-sm border border-manuscript-border bg-manuscript-card px-2.5 py-1 text-[11px] font-medium text-manuscript-dark cursor-pointer disabled:opacity-60"
+                                className="btn btn-secondary btn-sm"
                               >
                                 {busyNotificationId === item.id ? (
                                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -563,7 +563,7 @@ export default function NotificationsPage() {
                         type="time"
                         value={preferences.reminderTime}
                         onChange={(event) => updatePreferences('reminderTime', event.target.value)}
-                        className="rounded-sm border border-manuscript-border bg-manuscript-surface px-3 py-2 text-sm text-manuscript-ink"
+                        className="field-input"
                       />
                     </label>
                     <label className="flex flex-col gap-1.5 text-xs font-medium text-manuscript-ink">
@@ -573,7 +573,7 @@ export default function NotificationsPage() {
                         list="notification-timezone-options"
                         value={preferences.timezone}
                         onChange={(event) => updatePreferences('timezone', event.target.value)}
-                        className="rounded-sm border border-manuscript-border bg-manuscript-surface px-3 py-2 text-sm text-manuscript-ink"
+                        className="field-input"
                       />
                       <datalist id="notification-timezone-options">
                         {TIMEZONES.map((zone) => (
@@ -589,7 +589,7 @@ export default function NotificationsPage() {
                           value={preferences.quietHoursStart}
                           disabled={!preferences.quietHoursEnabled}
                           onChange={(event) => updatePreferences('quietHoursStart', event.target.value)}
-                          className="rounded-sm border border-manuscript-border bg-manuscript-surface px-2.5 py-2 text-sm text-manuscript-ink disabled:opacity-50"
+                          className="field-input px-2.5"
                         />
                       </label>
                       <label className="flex flex-col gap-1.5 text-xs font-medium text-manuscript-ink">
@@ -599,7 +599,7 @@ export default function NotificationsPage() {
                           value={preferences.quietHoursEnd}
                           disabled={!preferences.quietHoursEnabled}
                           onChange={(event) => updatePreferences('quietHoursEnd', event.target.value)}
-                          className="rounded-sm border border-manuscript-border bg-manuscript-surface px-2.5 py-2 text-sm text-manuscript-ink disabled:opacity-50"
+                          className="field-input px-2.5"
                         />
                       </label>
                     </div>
@@ -645,7 +645,7 @@ export default function NotificationsPage() {
                       type="button"
                       onClick={() => void savePreferences()}
                       disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 rounded-sm border border-manuscript-dark bg-manuscript-accent hover:bg-manuscript-dark px-4 py-2.5 text-sm font-medium text-manuscript-surface cursor-pointer disabled:opacity-60"
+                      className="btn btn-primary"
                     >
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -705,7 +705,7 @@ export default function NotificationsPage() {
                         type="button"
                         onClick={() => void disableBrowserPush()}
                         disabled={pushBusy}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-surface hover:bg-manuscript-card px-3 py-2 text-xs font-medium text-manuscript-dark cursor-pointer disabled:opacity-60"
+                        className="btn btn-secondary btn-sm"
                       >
                         {pushBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Circle className="h-3.5 w-3.5" aria-hidden="true" />}
                         {t('Disable Web Push on this device')}
@@ -715,7 +715,7 @@ export default function NotificationsPage() {
                         type="button"
                         onClick={() => void enableBrowserPush()}
                         disabled={pushBusy}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-dark bg-manuscript-accent hover:bg-manuscript-dark px-3 py-2 text-xs font-medium text-manuscript-surface cursor-pointer disabled:opacity-60"
+                        className="btn btn-primary btn-sm"
                       >
                         {pushBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <BellRing className="h-3.5 w-3.5" aria-hidden="true" />}
                         {t('Enable Web Push on this device')}

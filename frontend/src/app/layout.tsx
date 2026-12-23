@@ -19,8 +19,8 @@ const notoSansTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: 'திருக்குறள் · Thirukkural Digital Reading Companion',
-  description: 'One Kural. Every Day. Read Together. Grow Together. A calm Oolaichuvadi digital home for the 1,330 Thirukkural couplets.'
+  title: 'திருக்குறள் · ஓலைச்சுவடி',
+  description: 'நாளொரு குறள். ஒன்றாகப் படிப்போம், ஒன்றாக வளர்வோம். 1,330 திருக்குறள்களுக்கான அமைதியான ஓலைச்சுவடி வாசிப்புத் துணை.'
 };
 
 export const viewport: Viewport = {

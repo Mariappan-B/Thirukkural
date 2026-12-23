@@ -19,13 +19,13 @@ export function ManuscriptDivider({ ornament = true, className = '' }: Manuscrip
       aria-hidden="true"
       className={`flex items-center gap-3 my-6 ${className}`}
     >
-      <span className="h-px flex-1 bg-manuscript-border/70" />
+      <span className="h-px flex-1 bg-manuscript-border/60" />
       <span className="inline-flex items-center gap-1.5 text-manuscript-accent/80 select-none">
-        <span className="h-1.5 w-1.5 rounded-full border border-manuscript-accent/70" />
-        <span className="h-2 w-2 rotate-45 border border-manuscript-accent/80" />
-        <span className="h-1.5 w-1.5 rounded-full border border-manuscript-accent/70" />
+        <span className="h-1 w-1 rounded-full bg-manuscript-accent/60" />
+        <span className="h-1.5 w-1.5 rotate-45 border border-manuscript-accent/75" />
+        <span className="h-1 w-1 rounded-full bg-manuscript-accent/60" />
       </span>
-      <span className="h-px flex-1 bg-manuscript-border/70" />
+      <span className="h-px flex-1 bg-manuscript-border/60" />
     </div>
   );
 }

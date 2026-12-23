@@ -58,10 +58,10 @@ function ChapterNode({
     chapter.status === 'COMPLETED'
       ? 'bg-manuscript-accent text-manuscript-surface border-manuscript-dark'
       : chapter.status === 'CURRENT'
-        ? 'bg-manuscript-surface text-manuscript-dark border-manuscript-dark ring-2 ring-manuscript-accent'
+        ? 'bg-manuscript-surface text-manuscript-dark border-manuscript-dark ring-2 ring-manuscript-accent ring-offset-2 ring-offset-manuscript-bg'
         : chapter.status === 'AVAILABLE'
-          ? 'bg-manuscript-card text-manuscript-ink border-manuscript-border'
-          : 'bg-manuscript-bg/50 text-manuscript-muted border-dashed border-manuscript-border';
+          ? 'bg-manuscript-card text-manuscript-ink border-manuscript-border hover:bg-manuscript-surface'
+          : 'bg-manuscript-bg/60 text-manuscript-muted border-dashed border-manuscript-border';
 
   const Icon =
     chapter.status === 'COMPLETED'
@@ -84,22 +84,20 @@ function ChapterNode({
           name: chapter.nameTa,
           status: statusText
         })}
-        className={`group inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border-2 shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-manuscript-dark ${stateClasses}`}
+        className={`group inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border shadow-[0_2px_5px_rgba(73,50,31,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_5px_12px_rgba(73,50,31,0.14)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-manuscript-dark ${stateClasses}`}
       >
-        <span className="sr-only">
-          {t('Chapter {number}', { number: chapter.number })}
-        </span>
+        <span className="sr-only">{t('Chapter {number}', { number: chapter.number })}</span>
         <span className="flex flex-col items-center leading-none">
-          <Icon className="h-4 w-4 mb-0.5" aria-hidden="true" />
+          <Icon className="h-3.5 w-3.5 mb-1 opacity-90" aria-hidden="true" />
           <span className="font-serif text-sm sm:text-base font-semibold tabular-nums">
             {chapter.number}
           </span>
         </span>
       </Link>
-      <span className="mt-1.5 max-w-[10.5rem] text-[11px] sm:text-xs font-medium text-manuscript-ink leading-snug">
+      <span className="mt-2 max-w-[10.5rem] font-serif text-xs sm:text-[13px] font-medium text-manuscript-ink leading-snug">
         {chapter.nameTa}
       </span>
-      <span className="text-[10px] text-manuscript-muted leading-snug">
+      <span className="mt-0.5 text-[10px] text-manuscript-muted leading-snug">
         {chapter.status === 'LOCKED' && chapter.unlocksOn
           ? t('Unlocks {date}', { date: formatDate(chapter.unlocksOn) })
           : chapter.status === 'COMPLETED'
@@ -118,42 +116,56 @@ function ChapterNode({
 
 function SectionJourney({
   section,
-  chapters
+  chapters,
+  sectionIndex
 }: {
   section: JourneySection;
   chapters: JourneyChapterNode[];
+  sectionIndex: number;
 }) {
   const { t } = useI18n();
   const sectionCompleted = section.status === 'COMPLETED';
+  const romanNumerals = ['I', 'II', 'III'];
+  const marker = romanNumerals[sectionIndex] ?? String(sectionIndex + 1);
 
   return (
-    <section aria-labelledby={`section-${section.id}-heading`} className="space-y-4">
-      <PalmLeafCard variant="card" className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <section aria-labelledby={`section-${section.id}-heading`} className="space-y-5">
+      <div className="flex flex-col gap-4 border-b border-manuscript-border/60 pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-start gap-4">
+          <span
+            aria-hidden="true"
+            className="mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-manuscript-border/80 bg-manuscript-surface/60 font-serif text-sm font-semibold text-manuscript-accent"
+          >
+            {marker}
+          </span>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.12em] text-manuscript-accent">
+            <p className="manuscript-eyebrow">
               {t('{count} chapters', { count: section.chapterCount })} · {t('{count} Kurals', { count: section.kuralCount })}
             </p>
             <h2
               id={`section-${section.id}-heading`}
-              className="font-serif text-2xl font-semibold text-manuscript-ink"
+              className="mt-1 font-serif text-2xl sm:text-[1.75rem] font-semibold leading-[1.35] text-manuscript-ink"
             >
-              {section.nameTa} <span className="text-base font-normal text-manuscript-muted">· {section.nameEn}</span>
+              {section.nameTa}{' '}
+              <span className="text-base font-normal text-manuscript-muted">· {section.nameEn}</span>
             </h2>
           </div>
-          <div className="flex items-center gap-2">
-            {sectionCompleted ? (
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-dark bg-manuscript-accent px-2.5 py-1 text-xs font-medium text-manuscript-surface">
-                <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('Section completed')}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-surface px-2.5 py-1 text-xs font-medium text-manuscript-ink">
-                {t(statusLabelKey(section.status))}
-              </span>
-            )}
-          </div>
         </div>
+        <div className="flex items-center gap-2 sm:justify-end">
+          {sectionCompleted ? (
+            <span className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-dark bg-manuscript-accent px-2.5 py-1 text-xs font-medium text-manuscript-surface">
+              <Award className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('Section completed')}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border/80 bg-manuscript-surface/60 px-2.5 py-1 text-xs font-medium text-manuscript-ink">
+              {t(statusLabelKey(section.status))}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-xl">
         <ReadingProgress
           completed={section.completedKurals}
           total={section.totalKurals}
@@ -162,9 +174,9 @@ function SectionJourney({
             total: section.totalKurals
           })}
         />
-      </PalmLeafCard>
+      </div>
 
-      <div className="journey-path relative rounded-sm border border-manuscript-border/50 bg-manuscript-bg/30 px-2 py-6 sm:py-8 overflow-hidden">
+      <div className="journey-path relative rounded-sm border border-manuscript-border/50 bg-manuscript-surface/30 px-2 py-8 sm:py-10 overflow-hidden">
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -175,13 +187,14 @@ function SectionJourney({
             d="M50 0 C 78 80, 22 170, 50 250 C 78 330, 22 420, 50 500 C 78 580, 22 670, 50 750 C 78 830, 22 920, 50 1000"
             fill="none"
             stroke="currentColor"
-            className="text-manuscript-border/60"
+            className="text-manuscript-border/70"
             strokeWidth="1.2"
-            strokeDasharray="3 4"
+            strokeDasharray="2 5"
+            strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <ol className="relative z-10 flex flex-col gap-6 sm:gap-8">
+        <ol className="relative z-10 flex flex-col gap-7 sm:gap-9">
           {chapters.map((chapter, index) => (
             <ChapterNode key={chapter.number} chapter={chapter} index={index} />
           ))}
@@ -209,7 +222,7 @@ export default function JourneyPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [errorKey]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -245,7 +258,7 @@ export default function JourneyPage() {
         journey?.currentChapterNumber ? (
           <Link
             href={`/journey/${journey.currentChapterNumber}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-manuscript-surface bg-manuscript-accent hover:bg-manuscript-dark border border-manuscript-dark px-3 py-2 rounded-sm"
+            className="btn btn-primary btn-sm"
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             {t('Open current chapter')}
@@ -262,17 +275,17 @@ export default function JourneyPage() {
       ) : error ? (
         <ManuscriptError message={t(error)} onRetry={() => void loadJourney()} />
       ) : journey ? (
-        <div className="space-y-8">
-          <PalmLeafCard variant="surface" withBindingHoles className="space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-[0.1em] text-manuscript-accent">
+        <div className="space-y-9">
+          <PalmLeafCard variant="surface" withBindingHoles className="space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="manuscript-eyebrow">
                   {t('Chapter {done} of {total}', {
                     done: journey.completedChapters,
                     total: journey.totalChapters
                   })}
                 </p>
-                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-manuscript-ink">
+                <h2 className="font-serif text-2xl sm:text-[1.9rem] font-semibold leading-[1.35] text-manuscript-ink">
                   {journey.completedChapters === journey.totalChapters
                     ? t('All 133 Chapters Complete')
                     : journey.currentChapterNumber
@@ -281,14 +294,15 @@ export default function JourneyPage() {
                 </h2>
                 {currentChapter ? (
                   <p className="text-sm text-manuscript-muted">
-                    {t('அதிகாரம்')} {currentChapter.number} · {currentChapter.nameTa} ({currentChapter.nameEn})
+                    {t('அதிகாரம்')} {currentChapter.number} ·{' '}
+                    <span lang="ta" className="font-serif text-manuscript-dark">{currentChapter.nameTa}</span> ({currentChapter.nameEn})
                   </p>
                 ) : null}
               </div>
               {journey.todayKuralNumber ? (
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-dark bg-manuscript-surface hover:bg-manuscript-card px-3 py-2 text-xs font-medium text-manuscript-dark"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-surface/70 px-3 py-2 text-xs font-medium text-manuscript-dark transition-colors hover:bg-manuscript-card"
                 >
                   <Flame className="h-3.5 w-3.5 text-manuscript-accent" aria-hidden="true" />
                   {journey.todayCompleted
@@ -308,36 +322,36 @@ export default function JourneyPage() {
               })}
             />
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div className="rounded-sm border border-manuscript-border/70 bg-manuscript-surface/60 px-2 py-2.5">
-                <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-manuscript-border/60 bg-manuscript-border/50 sm:grid-cols-4">
+              <div className="bg-manuscript-surface/70 px-3 py-3 text-center">
+                <p className="font-serif text-xl sm:text-2xl font-semibold text-manuscript-ink tabular-nums">
                   {journey.completedChapters} / {journey.totalChapters}
                 </p>
-                <p className="text-[11px] text-manuscript-muted">{t('Chapters completed')}</p>
+                <p className="mt-0.5 text-[11px] text-manuscript-muted">{t('Chapters completed')}</p>
               </div>
-              <div className="rounded-sm border border-manuscript-border/70 bg-manuscript-surface/60 px-2 py-2.5">
-                <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
+              <div className="bg-manuscript-surface/70 px-3 py-3 text-center">
+                <p className="font-serif text-xl sm:text-2xl font-semibold text-manuscript-ink tabular-nums">
                   {journey.completedKurals} / {journey.totalKurals}
                 </p>
-                <p className="text-[11px] text-manuscript-muted">{t('Kurals read')}</p>
+                <p className="mt-0.5 text-[11px] text-manuscript-muted">{t('Kurals read')}</p>
               </div>
-              <div className="rounded-sm border border-manuscript-border/70 bg-manuscript-surface/60 px-2 py-2.5">
-                <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
+              <div className="bg-manuscript-surface/70 px-3 py-3 text-center">
+                <p className="font-serif text-xl sm:text-2xl font-semibold text-manuscript-ink tabular-nums">
                   {journey.streak.currentStreak}
                 </p>
-                <p className="text-[11px] text-manuscript-muted">{t('Current Streak')}</p>
+                <p className="mt-0.5 text-[11px] text-manuscript-muted">{t('Current Streak')}</p>
               </div>
-              <div className="rounded-sm border border-manuscript-border/70 bg-manuscript-surface/60 px-2 py-2.5">
-                <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
+              <div className="bg-manuscript-surface/70 px-3 py-3 text-center">
+                <p className="font-serif text-xl sm:text-2xl font-semibold text-manuscript-ink tabular-nums">
                   {journey.progressPercent}%
                 </p>
-                <p className="text-[11px] text-manuscript-muted">{t('Journey Progress')}</p>
+                <p className="mt-0.5 text-[11px] text-manuscript-muted">{t('Journey Progress')}</p>
               </div>
             </div>
 
             {journey.nextUnlockDate ? (
-              <p className="inline-flex items-center gap-1.5 text-xs text-manuscript-muted">
-                <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+              <p className="inline-flex items-start gap-1.5 text-xs text-manuscript-muted leading-relaxed">
+                <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {t('Next chapter unlocks naturally on {date} as your daily reading continues.', {
                   date: formatDate(journey.nextUnlockDate)
                 })}
@@ -347,7 +361,7 @@ export default function JourneyPage() {
             {journey.completedChapters > 0 ? (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-sm border border-manuscript-accent bg-manuscript-bg px-3 py-2.5 text-xs text-manuscript-dark"
+                className="flex items-start gap-2.5 rounded-sm border border-manuscript-border bg-manuscript-bg/60 px-3.5 py-3 text-xs text-manuscript-dark leading-relaxed"
               >
                 <Sparkles className="h-4 w-4 text-manuscript-accent shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
@@ -360,28 +374,33 @@ export default function JourneyPage() {
             ) : null}
           </PalmLeafCard>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-manuscript-muted">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-manuscript-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-full bg-manuscript-accent border border-manuscript-dark" />
+              <span className="h-2.5 w-2.5 rounded-full bg-manuscript-accent border border-manuscript-dark" />
               {t('Completed')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-full bg-manuscript-surface border border-manuscript-dark" />
+              <span className="h-2.5 w-2.5 rounded-full bg-manuscript-surface border border-manuscript-dark" />
               {t('Current')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-full bg-manuscript-card border border-manuscript-border" />
+              <span className="h-2.5 w-2.5 rounded-full bg-manuscript-card border border-manuscript-border" />
               {t('Available')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-full bg-manuscript-bg/50 border border-dashed border-manuscript-border" />
+              <span className="h-2.5 w-2.5 rounded-full bg-manuscript-bg/60 border border-dashed border-manuscript-border" />
               {t('Locked')}
             </span>
           </div>
 
-          <div className="space-y-10">
-            {chapterGroups.map(({ section, chapters }) => (
-              <SectionJourney key={section.id} section={section} chapters={chapters} />
+          <div className="space-y-12">
+            {chapterGroups.map(({ section, chapters }, index) => (
+              <SectionJourney
+                key={section.id}
+                section={section}
+                chapters={chapters}
+                sectionIndex={index}
+              />
             ))}
           </div>
         </div>

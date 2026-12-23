@@ -46,7 +46,7 @@ export default function TogetherPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [errorKey]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -119,7 +119,7 @@ export default function TogetherPage() {
               </div>
               <form onSubmit={handleCreateCircle} className="space-y-3">
                 <div>
-                  <label htmlFor="circle-name" className="block text-xs font-medium text-manuscript-muted mb-1">
+                  <label htmlFor="circle-name" className="field-label">
                     {t("Circle Name")}
                   </label>
                   <input
@@ -131,11 +131,11 @@ export default function TogetherPage() {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder={t("e.g. Amma & Family Morning Kural")}
-                    className="w-full rounded-sm border border-manuscript-border bg-manuscript-bg px-3 py-2 text-sm text-manuscript-ink placeholder:text-manuscript-muted/70"
+                    className="field-input"
                   />
                 </div>
                 <div>
-                  <label htmlFor="circle-desc" className="block text-xs font-medium text-manuscript-muted mb-1">
+                  <label htmlFor="circle-desc" className="field-label">
                     {t("Short Note (optional)")}
                   </label>
                   <input
@@ -145,17 +145,13 @@ export default function TogetherPage() {
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
                     placeholder={t("One Kural together every morning")}
-                    className="w-full rounded-sm border border-manuscript-border bg-manuscript-bg px-3 py-2 text-sm text-manuscript-ink placeholder:text-manuscript-muted/70"
+                    className="field-input"
                   />
                 </div>
                 {createError ? (
                   <p role="alert" className="text-xs text-manuscript-dark">{t(createError)}</p>
                 ) : null}
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="inline-flex items-center gap-2 rounded-sm bg-manuscript-accent hover:bg-manuscript-dark text-manuscript-surface border border-manuscript-dark px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-60"
-                >
+                <button type="submit" disabled={creating} className="btn btn-primary">
                   {creating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                   {t("Create Private Circle")}
                 </button>
@@ -171,7 +167,7 @@ export default function TogetherPage() {
               </div>
               <form onSubmit={handleJoinCircle} className="space-y-3">
                 <div>
-                  <label htmlFor="invite-code" className="block text-xs font-medium text-manuscript-muted mb-1">
+                  <label htmlFor="invite-code" className="field-label">
                     {t("Private Invitation Code")}
                   </label>
                   <input
@@ -181,7 +177,7 @@ export default function TogetherPage() {
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
                     placeholder="XXXX-XXXX-XXXX-XXXX"
-                    className="w-full rounded-sm border border-manuscript-border bg-manuscript-bg px-3 py-2 text-sm font-mono uppercase tracking-wider text-manuscript-ink placeholder:text-manuscript-muted/65"
+                    className="field-input font-mono uppercase tracking-wider placeholder:text-manuscript-muted/65"
                   />
                 </div>
                 <p className="text-xs text-manuscript-muted leading-relaxed">
@@ -190,11 +186,7 @@ export default function TogetherPage() {
                 {joinError ? (
                   <p role="alert" className="text-xs text-manuscript-dark">{t(joinError)}</p>
                 ) : null}
-                <button
-                  type="submit"
-                  disabled={joining}
-                  className="inline-flex items-center gap-2 rounded-sm border border-manuscript-dark bg-manuscript-card hover:bg-manuscript-accent hover:text-manuscript-surface text-manuscript-ink px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-60"
-                >
+                <button type="submit" disabled={joining} className="btn btn-secondary">
                   {joining ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                   {t("Join Circle")}
                 </button>

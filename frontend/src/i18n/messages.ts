@@ -2449,5 +2449,300 @@ export const messages = {
     "\"{circleName}\" வட்டத்தில் உள்ள அனைவரும் இன்றைய பகிரப்பட்ட குறளைப் படித்து முடித்துள்ளனர். சேர்ந்து படிப்போம், ஒன்றாக வளர்வோம்!",
     "Everyone in \"{circleName}\" has completed today's shared Kural. Read together, grow together!",
     "\"{circleName}\" circle-il ulla anaivarum indraiya shared Kuralai padithu mudithullanar. Serndhu padippom, ondraaga valarvom!"
+  ],
+  "A quiet daily ritual": [
+    "நாளொரு அமைதியான வாசிப்புச் சடங்கு",
+    "A quiet daily ritual",
+    "Naaloru Amaidhiyaana Vaasippu Sadangu"
+  ],
+  "Read one Kural each day, follow your learning journey, keep a gentle streak, and share private circles with the people you love.": [
+    "நாளொரு குறள் படியுங்கள்; வாசிப்புப் பயணத்தைத் தொடருங்கள்; அன்பான தொடர்ச்சியைப் பேணுங்கள்; உங்கள் அன்புக்குரியவர்களுடன் தனிப்பட்ட வட்டங்களைப் பகிருங்கள்.",
+    "Read one Kural each day, follow your learning journey, keep a gentle streak, and share private circles with the people you love.",
+    "Naaloru Kural padiyungal; vaasippu payanathai thodarungal; anbaana thodarchiyai penungal; ungal anbukkuriyavargaludan thanippatta vattangalai pagirungal."
+  ],
+  "1,330 Kurals · 133 chapters · 3 sections": [
+    "1,330 குறள்கள் · 133 அதிகாரங்கள் · 3 பால்கள்",
+    "1,330 Kurals · 133 chapters · 3 sections",
+    "1,330 Kuralgal · 133 Adhigaarangal · 3 Paalgal"
+  ],
+  "Back to home": [
+    "முகப்புக்குத் திரும்புக",
+    "Back to home",
+    "Mugappukku Thirumbuga"
+  ],
+  "Virtue": [
+    "அறம்",
+    "Virtue",
+    "Aram"
+  ],
+  "The ordered life: virtue, home, ascetic discipline and destiny.": [
+    "ஒழுக்கமான வாழ்வு: அறம், இல்லறம், துறவறம், விதி.",
+    "The ordered life: virtue, home, ascetic discipline and destiny.",
+    "Ozhukkamaana Vaazhvu: Aram, Illaram, Thuravaram, Vidhi."
+  ],
+  "Wealth": [
+    "பொருள்",
+    "Wealth",
+    "Porul"
+  ],
+  "The worldly life: kingship, friendship, counsel and conduct.": [
+    "சமூக வாழ்வு: அரசியல், நட்பு, அறிவுரை, ஒழுக்கம்.",
+    "The worldly life: kingship, friendship, counsel and conduct.",
+    "Samuga Vaazhvu: Arasiyal, Natpu, Arivurai, Ozhukkam."
+  ],
+  "Love": [
+    "இன்பம்",
+    "Love",
+    "Inbam"
+  ],
+  "The life of love: union, longing and the bond between two hearts.": [
+    "அன்பின் வாழ்வு: கூடல், ஏக்கம், இரு உள்ளங்களின் பிணைப்பு.",
+    "The life of love: union, longing and the bond between two hearts.",
+    "Anbin Vaazhvu: Koodal, Ekkam, Iru Ullangalin Pinaippu."
+  ],
+  "A Kural each day": [
+    "நாளொரு குறள்",
+    "A Kural each day",
+    "Naaloru Kural"
+  ],
+  "One assigned couplet for each calendar day, accompanied by classical commentaries.": [
+    "ஒவ்வொரு நாளுக்கும் ஒரு குறள்; உடன் பாரம்பரிய உரைகள்.",
+    "One assigned couplet for each calendar day, accompanied by classical commentaries.",
+    "Ovvovoru naalukkum oru Kural; udan paarambariya thodar uraigal."
+  ],
+  "A learning journey": [
+    "கற்றல் பயணம்",
+    "A learning journey",
+    "Kattral Payanam"
+  ],
+  "Walk through all 133 chapters in order, ten Kurals at a time, along a path shaped by your real reading.": [
+    "133 அதிகாரங்களையும் வரிசையாக, பத்து குறள்களாக நடந்து முடியுங்கள். உங்கள் உண்மையான வாசிப்பே பாதையை வடிவமைக்கும்.",
+    "Walk through all 133 chapters in order, ten Kurals at a time, along a path shaped by your real reading.",
+    "133 adhigaarangalaiyum varisaiyaaga, pathu kuralgalaga nadandhu mudiyungal. Ungal unmaiyaana vaasippe paadhayai vadivamaikkum."
+  ],
+  "Gentle consistency": [
+    "மென்மையான தொடர்ச்சி",
+    "Gentle consistency",
+    "Menmaiyaana Thodarchi"
+  ],
+  "A visual reading calendar and a simple streak that honours every day you return.": [
+    "நீங்கள் திரும்பிவரும் ஒவ்வொரு நாளையும் மதிக்கும் எளிய தொடர்ச்சியும் காட்சி வாசிப்பு நாட்காட்டியும்.",
+    "A visual reading calendar and a simple streak that honours every day you return.",
+    "Neengal thirumbivarum ovvoru naalaiyum madhikkum eliya thodarchiyum kaatchi vaasippu naatkaattiyum."
+  ],
+  "Private circles": [
+    "தனிப்பட்ட வட்டங்கள்",
+    "Private circles",
+    "Thanippatta Vattangal"
+  ],
+  "Share one daily Kural with up to 10 family members or close friends — no public feed.": [
+    "குடும்பத்தினர் அல்லது நெருங்கிய நண்பர்கள் பத்து பேர் வரை நாளொரு குறளைப் பகிருங்கள் — பொது ஊற்று இல்லை.",
+    "Share one daily Kural with up to 10 family members or close friends — no public feed.",
+    "Kudumbathinar alladhu nerungiya nanbargal pathu per varai naaloru Kuralai pagirungal — podhu oottu illai."
+  ],
+  "Authentic Kural, kept whole": [
+    "மூலக் குறள், முழுமையாக",
+    "Authentic Kural, kept whole",
+    "Moola Kural, Muzhumaiaaga"
+  ],
+  "Every couplet is presented in its original Tamil, in two lines — four words and three — without rewriting the text.": [
+    "ஒவ்வொரு குறளும் மூலத் தமிழில், இரண்டு வரிகளில் — நான்கு சொற்கள், மூன்று சொற்கள் — எழுத்துகள் மாற்றப்படாமல் வழங்கப்படுகிறது.",
+    "Every couplet is presented in its original Tamil, in two lines — four words and three — without rewriting the text.",
+    "Ovvovoru Kuralum moola Tamilil, irandu varigalil — naangu solgal, moondru solgal — ezhuthugal maatrapadamaal vazhangapadugiradhu."
+  ],
+  "Classical commentaries": [
+    "பாரம்பரிய உரைகள்",
+    "Classical commentaries",
+    "Paarambariya Uraigal"
+  ],
+  "Parimelazhagar and Manakkudavar commentaries are shown only from authorised, attributed sources.": [
+    "பரிமேலழகர், மணக்குடவர் உரைகள் அனுமதிக்கப்பட்ட, மூலம் குறிக்கப்பட்ட ஆதாரங்களிலிருந்து மட்டுமே காட்டப்படும்.",
+    "Parimelazhagar and Manakkudavar commentaries are shown only from authorised, attributed sources.",
+    "Parimelazhagar, Manakkudavar uraigal anumadhikkappatta, moolam kurikkappatta aadhaarangalilirundhu mattumae kaattappadum."
+  ],
+  "Private by design": [
+    "இயல்பாகவே தனிப்பட்டது",
+    "Private by design",
+    "Iyalbaagavae Thanippattadhu"
+  ],
+  "No public profile, followers, or social feed. Your reading ledger belongs to you.": [
+    "பொது விவரக்குறிப்பு, தொடர்பவர்கள், சமூக ஊற்று இல்லை. உங்கள் வாசிப்பேடு உங்களுக்கே சொந்தம்.",
+    "No public profile, followers, or social feed. Your reading ledger belongs to you.",
+    "Podhu vivarakurippu, thodarpavargal, samuga oottu illai. Ungal vaasippedu ungalaakke sondham."
+  ],
+  "A calm digital home for reading all 1,330 Thirukkural couplets, one day at a time, with classical commentaries and private reading circles.": [
+    "1,330 திருக்குறள்களையும் நாளொன்றாக, பாரம்பரிய உரைகளுடனும் தனிப்பட்ட வாசிப்பு வட்டங்களுடனும் வாசிக்க அமைந்த அமைதியான மின்னணு இல்லம்.",
+    "A calm digital home for reading all 1,330 Thirukkural couplets, one day at a time, with classical commentaries and private reading circles.",
+    "1,330 Thirukkuralgalaiyum naalondraaga, paarambariya uraigaludanum thanippatta vaasippu vattangaludanum vaasikka amaindha amaidhiyaana minnanu illam."
+  ],
+  "A Kural to begin": [
+    "தொடங்க ஒரு குறள்",
+    "A Kural to begin",
+    "Thodanga Oru Kural"
+  ],
+  "The daily Kural is read from the library. Open a chapter or search for any Kural.": [
+    "நாளாந்தக் குறளை நூலகத்திலிருந்து படிக்கலாம். ஒரு அதிகாரத்தைத் திறங்கள் அல்லது எந்தக் குறளையும் தேடுங்கள்.",
+    "The daily Kural is read from the library. Open a chapter or search for any Kural.",
+    "Naalaandha Kuralai noolagathilirundhu padikkalaam. Oru adhigarathai thirangal alladhu endha Kuralaiyum thedungal."
+  ],
+  "The Manuscript": [
+    "ஓலைச்சுவடி",
+    "The Manuscript",
+    "Oolaichuvadi"
+  ],
+  "1,330 couplets. Three divisions. One way of life.": [
+    "1,330 குறள்கள். மூன்று பால்கள். ஒரே வாழ்வியல்.",
+    "1,330 couplets. Three divisions. One way of life.",
+    "1,330 Kuralgal. Moondru Paalgal. Orae Vaazhviyal."
+  ],
+  "Composed by Thiruvalluvar, the Thirukkural gathers the whole of human conduct into 133 chapters of ten couplets each — a scripture of virtue, wealth and love for every household.": [
+    "திருவள்ளுவர் அருளிய திருக்குறள், மனித வாழ்வின் ஒழுக்கத்தை பத்து குறள்கள் கொண்ட 133 அதிகாரங்களாகத் தொகுத்து அறம், பொருள், இன்பம் என வீட்டுக்கு வீடு செல்லும் நூலாக விளங்குகிறது.",
+    "Composed by Thiruvalluvar, the Thirukkural gathers the whole of human conduct into 133 chapters of ten couplets each — a scripture of virtue, wealth and love for every household.",
+    "Thiruvalluvar aruliya Thirukkural, manidha vaazhvin ozhukkathai pathu kuralgal konda 133 adhigaarangalaaga thoguthu aram, porul, inbam ena veettukku veedu sellum noolaaga vilangugiradhu."
+  ],
+  "A daily practice": [
+    "நாளாந்தப் பயிற்சி",
+    "A daily practice",
+    "Naalaandha Payitri"
+  ],
+  "One couplet at a time, at your own pace.": [
+    "ஒவ்வொரு குறளாக, உங்கள் வேகத்தில்.",
+    "One couplet at a time, at your own pace.",
+    "Ovvovoru Kuralaaga, ungal vegathil."
+  ],
+  "Why this companion": [
+    "ஏன் இந்தத் துணை",
+    "Why this companion",
+    "Yaen Indha Thunai"
+  ],
+  "Faithful to the text. Quiet by design.": [
+    "மூலத்திற்கு உண்மையாக. இயல்பாகவே அமைதியாக.",
+    "Faithful to the text. Quiet by design.",
+    "Moolathirkku unmaiyaaga. Iyalbaagavae amaidhiyaaga."
+  ],
+  "Thirukkural · Oolaichuvadi": [
+    "திருக்குறள் · ஓலைச்சுவடி",
+    "Thirukkural · Oolaichuvadi",
+    "Thirukkural · Oolaichuvadi"
+  ],
+  "Your reading ledger awaits": [
+    "உங்கள் வாசிப்பேடு காத்திருக்கிறது",
+    "Your reading ledger awaits",
+    "Ungal Vaasippedu Kaathirukkiradhu"
+  ],
+  "Create a free ledger with a username and password. Begin at Kural 1 and return each day at your own pace.": [
+    "பயனர்பெயரும் கடவுச்சொல்லும் கொண்டு இலவசமாக வாசிப்பேட்டை உருவாக்குங்கள். குறள் 1 முதல் தொடங்கி, நாளும் உங்கள் வேகத்தில் திரும்பி வாருங்கள்.",
+    "Create a free ledger with a username and password. Begin at Kural 1 and return each day at your own pace.",
+    "Payanarpeyarum kadavuchollum kondu ilavasamaaga vaasippedai uruvaakkungal. Kural 1 mudhal thodangi, naalum ungal vegathil thirumbi vaarungal."
+  ],
+  "All 1,330 Kurals indexed, with searchable chapters": [
+    "1,330 குறள்களும் அட்டவணையில்; அதிகாரங்களைத் தேடலாம்",
+    "All 1,330 Kurals indexed, with searchable chapters",
+    "1,330 Kuralgalum attavanaikku; adhigaarangalai thedalaam"
+  ],
+  "A daily Kural, a learning journey and a reading calendar": [
+    "நாளாந்தக் குறள், கற்றல் பயணம், வாசிப்பு நாட்காட்டி",
+    "A daily Kural, a learning journey and a reading calendar",
+    "Naalaandha Kural, kattral payanam, vaasippu naatkaatti"
+  ],
+  "Private reading circles for up to 10 loved ones": [
+    "பத்து அன்புக்குரியவர்கள் வரையிலான தனிப்பட்ட வாசிப்பு வட்டங்கள்",
+    "Private reading circles for up to 10 loved ones",
+    "Pathu anbukkuriyavargal varaiyilaana thanippatta vaasippu vattangal"
+  ],
+  "Skip to content": [
+    "உள்ளடக்கத்திற்குச் செல்க",
+    "Skip to content",
+    "Ulladangathirkku Selga"
+  ],
+  "Could not create invitation.": [
+    "அழைப்பை உருவாக்க முடியவில்லை.",
+    "Could not create invitation.",
+    "Azhaipai uruvaakka mudiyavillai."
+  ],
+  "Could not create reading circle.": [
+    "வாசிப்பு வட்டத்தை உருவாக்க முடியவில்லை.",
+    "Could not create reading circle.",
+    "Vaasippu vattathai uruvaakka mudiyavillai."
+  ],
+  "Could not delete account.": [
+    "கணக்கை நீக்க முடியவில்லை.",
+    "Could not delete account.",
+    "Kanakkai neekka mudiyavillai."
+  ],
+  "Could not delete circle.": [
+    "வட்டத்தை நீக்க முடியவில்லை.",
+    "Could not delete circle.",
+    "Vattathai neekka mudiyavillai."
+  ],
+  "Could not join reading circle.": [
+    "வாசிப்பு வட்டத்தில் சேர முடியவில்லை.",
+    "Could not join reading circle.",
+    "Vaasippu vattathil sera mudiyavillai."
+  ],
+  "Could not leave circle.": [
+    "வட்டத்திலிருந்து வெளியேற முடியவில்லை.",
+    "Could not leave circle.",
+    "Vattathilirundhu veliyera mudiyavillai."
+  ],
+  "Could not load this reading circle.": [
+    "இந்த வாசிப்பு வட்டத்தை ஏற்ற முடியவில்லை.",
+    "Could not load this reading circle.",
+    "Indha vaasippu vattathai aetra mudiyavillai."
+  ],
+  "Could not record completion.": [
+    "நிறைவைப் பதிவு செய்ய முடியவில்லை.",
+    "Could not record completion.",
+    "Niraivaip padhivu seyya mudiyavillai."
+  ],
+  "Could not remove member.": [
+    "உறுப்பினரை நீக்க முடியவில்லை.",
+    "Could not remove member.",
+    "Uruppinara neekka mudiyavillai."
+  ],
+  "Could not revoke invitation.": [
+    "அழைப்பை ரத்து செய்ய முடியவில்லை.",
+    "Could not revoke invitation.",
+    "Azhaipai rathu seyya mudiyavillai."
+  ],
+  "Could not update password.": [
+    "கடவுச்சொல்லைப் புதுப்பிக்க முடியவில்லை.",
+    "Could not update password.",
+    "Kadavuchollai pudhuppikka mudiyavillai."
+  ],
+  "Kural number must be between 1 and 1330.": [
+    "குறள் எண் 1 முதல் 1330 வரை இருக்க வேண்டும்.",
+    "Kural number must be between 1 and 1330.",
+    "Kural en 1 mudhal 1330 varai irukka vendum."
+  ],
+  "Unable to load reading circles.": [
+    "வாசிப்பு வட்டங்களை ஏற்ற முடியவில்லை.",
+    "Unable to load reading circles.",
+    "Vaasippu vattangalai aetra mudiyavillai."
+  ],
+  "Unable to load reading history.": [
+    "வாசிப்பு வரலாற்றை ஏற்ற முடியவில்லை.",
+    "Unable to load reading history.",
+    "Vaasippu varalaatrai aetra mudiyavillai."
+  ],
+  "Unable to load the Thirukkural library.": [
+    "திருக்குறள் நூலகத்தை ஏற்ற முடியவில்லை.",
+    "Unable to load the Thirukkural library.",
+    "Thirukkural noolagathai aetra mudiyavillai."
+  ],
+  "Unable to load this Kural.": [
+    "இந்தக் குறளை ஏற்ற முடியவில்லை.",
+    "Unable to load this Kural.",
+    "Indha Kuralai aetra mudiyavillai."
+  ],
+  "Checking your session…": [
+    "உங்கள் அமர்வு சரிபார்க்கப்படுகிறது…",
+    "Checking your session…",
+    "Ungal session check seyyappadugiradhu…"
+  ],
+  "Invocation to God": [
+    "கடவுள் வாழ்த்து",
+    "Invocation to God",
+    "Kadavul Vaazhthu"
   ]
 } as const;

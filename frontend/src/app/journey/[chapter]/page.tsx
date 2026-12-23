@@ -62,7 +62,7 @@ export default function ChapterJourneyPage() {
     } finally {
       setLoading(false);
     }
-  }, [chapterNumber]);
+  }, [chapterNumber, errorKey]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -119,10 +119,7 @@ export default function ChapterJourneyPage() {
       }
       maxWidth="reading"
       action={
-        <Link
-          href="/journey"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-manuscript-dark border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-3 py-2 rounded-sm"
-        >
+        <Link href="/journey" className="btn btn-secondary btn-sm">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t('Back to Learning Journey')}
         </Link>
@@ -138,17 +135,24 @@ export default function ChapterJourneyPage() {
         <ManuscriptError message={t(error)} onRetry={() => void loadChapter()} />
       ) : data ? (
         <div className="space-y-6">
-          <PalmLeafCard variant="card" className="space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.12em] text-manuscript-accent">
+          {/* Chapter overview */}
+          <PalmLeafCard variant="card" className="relative overflow-hidden space-y-4 p-5 sm:p-7">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-2 -top-4 font-serif text-[7rem] sm:text-[9rem] leading-none text-manuscript-accent/[0.07] select-none"
+            >
+              {data.chapter.number}
+            </span>
+            <div className="relative flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="manuscript-eyebrow">
                   {t('Chapter {number} of 133', { number: data.chapter.number })} ·{' '}
                   {t('Kurals {start}–{end}', {
                     start: data.chapter.startKural,
                     end: data.chapter.endKural
                   })}
                 </p>
-                <h2 lang="ta" className="font-serif text-2xl sm:text-3xl font-semibold text-manuscript-ink">
+                <h2 lang="ta" className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-manuscript-ink">
                   {data.chapter.nameTa}
                 </h2>
                 <p className="text-sm text-manuscript-muted">{data.chapter.nameEn}</p>
@@ -183,25 +187,27 @@ export default function ChapterJourneyPage() {
               </span>
             </div>
 
-            <ReadingProgress
-              completed={data.chapter.completedKurals}
-              total={data.chapter.totalKurals}
-              label={t('{done} / {total} Kurals completed', {
-                done: data.chapter.completedKurals,
-                total: data.chapter.totalKurals
-              })}
-            />
+            <div className="relative">
+              <ReadingProgress
+                completed={data.chapter.completedKurals}
+                total={data.chapter.totalKurals}
+                label={t('{done} / {total} Kurals completed', {
+                  done: data.chapter.completedKurals,
+                  total: data.chapter.totalKurals
+                })}
+              />
+            </div>
 
             {data.chapter.status === 'LOCKED' && data.chapter.unlocksOn ? (
-              <p className="inline-flex items-center gap-1.5 text-xs text-manuscript-muted">
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              <p className="relative inline-flex items-start gap-1.5 text-xs text-manuscript-muted leading-relaxed">
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {t('This chapter enters your daily journey on {date}. You may read ahead, and it can be completed once assigned.', {
                   date: formatDate(data.chapter.unlocksOn)
                 })}
               </p>
             ) : null}
             {data.chapter.status === 'COMPLETED' && data.chapter.completedDate ? (
-              <p className="text-xs text-manuscript-muted">
+              <p className="relative text-xs text-manuscript-muted">
                 {t('Chapter completed on {date}', { date: formatDate(data.chapter.completedDate) })}
               </p>
             ) : null}
@@ -210,12 +216,12 @@ export default function ChapterJourneyPage() {
           {celebrated ? (
             <div
               role="status"
-              className="flex items-start gap-3 rounded-sm border border-manuscript-accent bg-manuscript-bg px-4 py-3 text-sm text-manuscript-dark"
+              className="flex items-start gap-3 rounded-sm border border-manuscript-accent bg-manuscript-surface/80 px-4 py-3.5 text-sm text-manuscript-dark"
             >
               <Award className="h-5 w-5 text-manuscript-accent shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="font-serif font-semibold">{t('Chapter completed')}</p>
-                <p className="text-xs mt-0.5">
+                <p className="text-xs mt-1 leading-relaxed">
                   {t('You have read all 10 Kurals in {name}. Your learning map has been updated.', {
                     name: data.chapter.nameTa
                   })}
@@ -225,22 +231,22 @@ export default function ChapterJourneyPage() {
           ) : null}
 
           {actionError ? (
-            <div role="alert" className="rounded-sm border border-manuscript-dark bg-manuscript-card px-4 py-3 text-sm text-manuscript-dark">
+            <div role="alert" className="rounded-sm border border-manuscript-dark/60 bg-manuscript-card px-4 py-3 text-sm text-manuscript-dark">
               {t(actionError)}
             </div>
           ) : null}
           {actionSuccess ? (
-            <div role="status" className="rounded-sm border border-manuscript-border bg-manuscript-card px-4 py-3 text-sm text-manuscript-dark flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-manuscript-accent" aria-hidden="true" />
+            <div role="status" className="rounded-sm border border-manuscript-border bg-manuscript-surface/70 px-4 py-3 text-sm text-manuscript-dark flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-manuscript-accent shrink-0" aria-hidden="true" />
               <span>{t(actionSuccess)}</span>
             </div>
           ) : null}
 
-          <div className="space-y-6">
+          <div className="space-y-7">
             {data.kurals.map((kural, index) => (
               <PalmLeafCard key={kural.number} variant="surface" withBindingHoles className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-manuscript-muted">
-                  <span className="font-medium uppercase tracking-[0.1em] text-manuscript-accent">
+                  <span className="manuscript-eyebrow">
                     {t('Kural {number} of {total}', {
                       number: index + 1,
                       total: data.chapter.totalKurals
@@ -261,8 +267,8 @@ export default function ChapterJourneyPage() {
 
                 <div className="border-t border-manuscript-border/50 pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   {kural.reading.completed ? (
-                    <span className="inline-flex items-center gap-2 rounded-sm border border-manuscript-border bg-manuscript-card px-3 py-2 text-xs font-medium text-manuscript-dark">
-                      <CheckCircle2 className="h-4 w-4 text-manuscript-accent" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-2 rounded-sm border border-manuscript-border/80 bg-manuscript-card/60 px-3 py-2 text-xs font-medium text-manuscript-dark">
+                      <CheckCircle2 className="h-4 w-4 text-manuscript-accent shrink-0" aria-hidden="true" />
                       {kural.reading.wasOnTime
                         ? t('Completed on {date}', { date: formatDate(kural.reading.completedDate) })
                         : t('Recovered on {date}', { date: formatDate(kural.reading.completedDate) })}
@@ -272,7 +278,7 @@ export default function ChapterJourneyPage() {
                       type="button"
                       disabled={submittingId === kural.reading.assignmentId}
                       onClick={() => void handleComplete(kural)}
-                      className="inline-flex items-center justify-center gap-2 rounded-sm border border-manuscript-dark bg-manuscript-accent hover:bg-manuscript-dark px-4 py-2 text-xs font-medium text-manuscript-surface cursor-pointer disabled:opacity-60"
+                      className="btn btn-primary btn-sm"
                     >
                       {submittingId === kural.reading.assignmentId ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -296,7 +302,7 @@ export default function ChapterJourneyPage() {
 
                   <Link
                     href={`/library/${kural.number}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-manuscript-accent hover:text-manuscript-dark underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-manuscript-accent hover:text-manuscript-dark underline decoration-manuscript-border underline-offset-4"
                   >
                     {t('Open in Library')}
                   </Link>
@@ -307,19 +313,15 @@ export default function ChapterJourneyPage() {
 
           <div className="flex items-center justify-between gap-3 pt-2">
             {data.chapter.number > 1 ? (
-              <Link
-                href={`/journey/${data.chapter.number - 1}`}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-3 py-2 text-xs font-medium text-manuscript-dark"
-              >
+              <Link href={`/journey/${data.chapter.number - 1}`} className="btn btn-secondary btn-sm">
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('Previous chapter')}
               </Link>
-            ) : <span />}
+            ) : (
+              <span />
+            )}
             {nextChapterNumber ? (
-              <Link
-                href={`/journey/${nextChapterNumber}`}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-manuscript-border bg-manuscript-card hover:bg-manuscript-surface px-3 py-2 text-xs font-medium text-manuscript-dark"
-              >
+              <Link href={`/journey/${nextChapterNumber}`} className="btn btn-secondary btn-sm">
                 {t('Next chapter')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>

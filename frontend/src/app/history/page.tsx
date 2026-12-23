@@ -1,13 +1,12 @@
 'use client';
 
-
 import { useI18n } from '@/i18n';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ApiError, apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import type { HistoryResponse } from '@/lib/types';
-import { formatDisplayDate, shiftMonth } from '@/lib/format';
+import { shiftMonth } from '@/lib/format';
 import {
   ManuscriptEmpty,
   ManuscriptError,
@@ -37,7 +36,7 @@ export default function HistoryPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [errorKey]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -45,47 +44,59 @@ export default function HistoryPage() {
     }
   }, [authLoading, user, loadHistory]);
 
+  const statusBadge = (status: string) => {
+    if (status === 'COMPLETED_ON_TIME') {
+      return 'border-manuscript-dark bg-manuscript-accent text-manuscript-surface';
+    }
+    if (status === 'COMPLETED_LATE') {
+      return 'border-manuscript-border bg-manuscript-surface text-manuscript-accent';
+    }
+    if (status === 'TODAY_PENDING') {
+      return 'border-manuscript-dark bg-manuscript-surface text-manuscript-dark';
+    }
+    return 'border-manuscript-border/70 bg-manuscript-bg/50 text-manuscript-muted';
+  };
+
   return (
     <OolaichuvadiPage
-      eyebrow={t("Personal Reading Ledger")}
-      title={t("வாசிப்பு வரலாறு · History")}
-      subtitle={t("Original assignment dates and actual completion dates are preserved separately.")}
+      eyebrow={t('Personal Reading Ledger')}
+      title={t('வாசிப்பு வரலாறு · History')}
+      subtitle={t('Original assignment dates and actual completion dates are preserved separately.')}
       maxWidth="wide"
     >
       {authLoading ? (
         <ManuscriptLoading />
       ) : !user ? (
-        <SignInPrompt feature={t("your reading history")} />
+        <SignInPrompt feature={t('your reading history')} />
       ) : loading && !history ? (
         <ManuscriptLoading />
       ) : error ? (
         <ManuscriptError message={t(error)} onRetry={() => void loadHistory(history?.month)} />
       ) : history ? (
         <div className="space-y-6">
-          <PalmLeafCard variant="card" className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-manuscript-muted">{t("Total Completed")}</p>
-              <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
-                {history.summary.totalCompleted}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-manuscript-muted">{t("Current Streak")}</p>
-              <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
-                {history.summary.currentStreak} {t("days")}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-manuscript-muted">{t("Longest Streak")}</p>
-              <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
-                {history.summary.longestStreak} {t("days")}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-manuscript-muted">{t("Pending Missed")}</p>
-              <p className="font-serif text-xl font-semibold text-manuscript-ink tabular-nums">
-                {history.summary.pendingCount}
-              </p>
+          <PalmLeafCard variant="surface" className="p-0 overflow-hidden">
+            <div className="grid grid-cols-2 divide-x divide-y divide-manuscript-border/50 sm:grid-cols-4 sm:divide-y-0">
+              {[
+                ['Total Completed', history.summary.totalCompleted],
+                [
+                  'Current Streak',
+                  `${history.summary.currentStreak} ${t('days')}`
+                ],
+                [
+                  'Longest Streak',
+                  `${history.summary.longestStreak} ${t('days')}`
+                ],
+                ['Pending Missed', history.summary.pendingCount]
+              ].map(([label, value]) => (
+                <div key={String(label)} className="px-4 py-4 sm:px-5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-manuscript-muted">
+                    {t(String(label))}
+                  </p>
+                  <p className="mt-1.5 font-serif text-2xl font-semibold text-manuscript-ink tabular-nums">
+                    {value}
+                  </p>
+                </div>
+              ))}
             </div>
           </PalmLeafCard>
 
@@ -101,14 +112,19 @@ export default function HistoryPage() {
             </PalmLeafCard>
 
             <PalmLeafCard variant="card" className="lg:col-span-3 space-y-4">
-              <h2 className="font-serif text-lg font-semibold text-manuscript-ink">
-                {t("Chronological Reading Ledger")}
-              </h2>
+              <div className="flex items-baseline justify-between gap-3 border-b border-manuscript-border/50 pb-3">
+                <h2 className="font-serif text-lg sm:text-xl font-semibold text-manuscript-ink">
+                  {t('Chronological Reading Ledger')}
+                </h2>
+                <span className="text-[11px] uppercase tracking-[0.12em] text-manuscript-muted">
+                  {history.month}
+                </span>
+              </div>
 
               {history.items.length === 0 ? (
                 <ManuscriptEmpty
-                  title={t("Your ledger begins today")}
-                  description={t("Mark your first Kural as read on the Home page to record it here.")}
+                  title={t('Your ledger begins today')}
+                  description={t('Mark your first Kural as read on the Home page to record it here.')}
                   actionHref="/"
                   actionLabel={t("Open Today's Kural")}
                 />
@@ -116,40 +132,45 @@ export default function HistoryPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-manuscript-border text-manuscript-muted uppercase tracking-[0.06em]">
-                        <th className="py-2 pr-3">{t("Kural")}</th>
-                        <th className="py-2 pr-3">{t("Assigned")}</th>
-                        <th className="py-2 pr-3">{t("Completed")}</th>
-                        <th className="py-2">{t("Status")}</th>
+                      <tr className="border-b border-manuscript-border text-manuscript-muted uppercase tracking-[0.09em]">
+                        <th className="py-2.5 pr-3 font-medium">{t('Kural')}</th>
+                        <th className="py-2.5 pr-3 font-medium">{t('Assigned')}</th>
+                        <th className="py-2.5 pr-3 font-medium">{t('Completed')}</th>
+                        <th className="py-2.5 font-medium">{t('Status')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-manuscript-border/50">
+                    <tbody className="divide-y divide-manuscript-border/40">
                       {history.items.map((item) => (
-                        <tr key={item.assignmentId}>
-                          <td className="py-2.5 pr-3 font-serif text-sm text-manuscript-ink">
+                        <tr key={item.assignmentId} className="align-top">
+                          <td className="py-3 pr-3">
                             <Link
                               href={`/library/${item.kuralNumber}`}
-                              className="hover:text-manuscript-accent"
+                              className="font-serif text-sm text-manuscript-ink hover:text-manuscript-accent"
                             >
-                              {t("குறள்")} {item.kuralNumber} · {item.chapter.nameTa}
+                              {t('குறள்')} {item.kuralNumber}
+                              <span className="block text-[11px] text-manuscript-muted mt-0.5">
+                                {item.chapter.nameTa}
+                              </span>
                             </Link>
                           </td>
-                          <td className="py-2.5 pr-3 whitespace-nowrap text-manuscript-muted">
+                          <td className="py-3 pr-3 whitespace-nowrap text-manuscript-muted tabular-nums">
                             {formatDate(item.assignedDate)}
                           </td>
-                          <td className="py-2.5 pr-3 whitespace-nowrap text-manuscript-muted">
+                          <td className="py-3 pr-3 whitespace-nowrap text-manuscript-muted tabular-nums">
                             {item.completedDate ? formatDate(item.completedDate) : '—'}
                           </td>
-                          <td className="py-2.5 whitespace-nowrap">
-                            {item.status === 'COMPLETED_ON_TIME' ? (
-                              <span className="text-manuscript-dark font-medium">{t("On time")}</span>
-                            ) : item.status === 'COMPLETED_LATE' ? (
-                              <span className="text-manuscript-accent">{t("Recovered later")}</span>
-                            ) : item.status === 'TODAY_PENDING' ? (
-                              <span className="text-manuscript-ink font-medium">{t("Today")}</span>
-                            ) : (
-                              <span className="text-manuscript-muted">{t("Pending")}</span>
-                            )}
+                          <td className="py-3 whitespace-nowrap">
+                            <span
+                              className={`inline-flex rounded-sm border px-2 py-0.5 text-[11px] font-medium ${statusBadge(item.status)}`}
+                            >
+                              {item.status === 'COMPLETED_ON_TIME'
+                                ? t('On time')
+                                : item.status === 'COMPLETED_LATE'
+                                  ? t('Recovered later')
+                                  : item.status === 'TODAY_PENDING'
+                                    ? t('Today')
+                                    : t('Pending')}
+                            </span>
                           </td>
                         </tr>
                       ))}

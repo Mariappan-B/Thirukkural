@@ -1,6 +1,6 @@
 'use client';
 
-import React, {createContext, useContext, useEffect, useRef, useState} from 'react';
+import React, {createContext, useCallback, useContext, useEffect, useRef, useState} from 'react';
 import {messages} from './messages';
 import {useAuth} from '@/lib/auth-context';
 import {apiFetch} from '@/lib/api';
@@ -48,6 +48,20 @@ export function I18nProvider({children}: {children: React.ReactNode}) {
   const request = useRef(0);
   const savedLanguage = useRef<Language>('ta');
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const languageRef = useRef<Language>(language);
+  languageRef.current = language;
+  // Stable translator identities keep page callbacks (and their data-loading
+  // effects) from re-running when the provider re-renders for unrelated state.
+  const t = useCallback(
+    (key: TranslationKey | string, values?: Record<string, string | number>) =>
+      translate(languageRef.current, key, values),
+    []
+  );
+  const errorKey = useCallback(
+    (message: string) =>
+      Object.hasOwn(messages, message) ? message : 'Something went wrong. Please try again.',
+    []
+  );
   useEffect(() => {
     if (loading) return;
     const id = user?.id ?? null;
@@ -87,6 +101,6 @@ export function I18nProvider({children}: {children: React.ReactNode}) {
       setPreferenceError(true);
     }
   }
-  return <I18nContext.Provider value={{...toolsFor(language), setLanguage, preferenceError}}>{children}</I18nContext.Provider>;
+  return <I18nContext.Provider value={{...toolsFor(language), t, errorKey, setLanguage, preferenceError}}>{children}</I18nContext.Provider>;
 }
 export const useI18n = () => useContext(I18nContext);
