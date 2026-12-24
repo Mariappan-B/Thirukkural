@@ -144,6 +144,11 @@ Runs:
 - Configure in `backend/.env`: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, optional `LIVEKIT_TOKEN_TTL_SECONDS` (default 900) and `LIVEKIT_ROOM_PREFIX`. When credentials are absent, the UI shows that voice is not configured and the token endpoint returns `503 VOICE_NOT_CONFIGURED`; it never fakes a connection.
 - Production WebRTC requires HTTPS and must reach the LiveKit server's WebSocket port; the browser also needs microphone permission from the user gesture.
 
+### Reading Circles real-time updates
+- Authenticated circle pages subscribe to `GET /api/circles/events` (Server-Sent Events). Events contain only an event ID, change type, circle ID, and timestamp; private circle content is always re-fetched through the normal authorized API with stale-response guards.
+- Streams are tied to the authenticated session and are closed promptly on logout, password-change revocation, and account deletion. They also enforce a per-session connection limit, heartbeat frames, backpressure handling, and a 15-minute maximum age after which the browser reconnects and re-authenticates.
+- The backend event bus is **process-local** (no Redis/extra infrastructure). In a multi-instance deployment, clients on another backend replica receive updates through the client's 30-second connected safety poll and focus/visibility refreshes; disconnected clients use visible-tab polling plus exponential reconnect backoff.
+
 ### Smart reminders and notifications
 - In-app notification centre: `/notifications` (bell with unread count in the app header). Users can configure reminder time, IANA timezone, quiet hours, per-type toggles, and browser push permission; notifications can be marked read individually or all at once.
 - Seven types are supported: `DAILY_REMINDER`, `INCOMPLETE_REMINDER` (follow-up), `STREAK_AT_RISK`, `READING_COMPLETED`, `MILESTONE_ACHIEVED`, `CIRCLE_INVITATION`, and `GROUP_PROGRESS_UPDATE`. Copy is stored as static dictionary keys and localized in Tamil, English and Tanglish using the existing dictionary; no machine translation or Kural/commentary text is generated.

@@ -2,7 +2,7 @@
 
 
 import { useI18n } from '@/i18n';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ApiError, apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useCircleRealtime } from '@/lib/circle-realtime';
 import type { CircleDetail, CircleHistoryItem, CircleInvitationSummary } from '@/lib/types';
 import {
   DailyReadingCard,
@@ -37,7 +38,15 @@ export default function CircleDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
   const circleId = params.id;
+  const requestSeq = useRef(0);
+  const contextGeneration = useRef(0);
+  const userIdRef = useRef<string | null>(userId);
+  userIdRef.current = userId;
+  const circleIdRef = useRef(circleId);
+  circleIdRef.current = circleId;
+  const circleRef = useRef<CircleDetail | null>(null);
 
   const [circle, setCircle] = useState<CircleDetail | null>(null);
   const [history, setHistory] = useState<CircleHistoryItem[]>([]);
@@ -53,59 +62,136 @@ export default function CircleDetailPage() {
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [creatingInvite, setCreatingInvite] = useState(false);
 
-  const loadCircle = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const loadCircle = useCallback(async (options: { background?: boolean } = {}) => {
+    const seq = ++requestSeq.current;
+    // Background refresh keeps the current circle and owner form state visible.
+    const silent = Boolean(options.background) && circleRef.current !== null;
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const [detailRes, historyRes] = await Promise.all([
         apiFetch<{ circle: CircleDetail }>(`/api/circles/${circleId}`),
         apiFetch<{ items: CircleHistoryItem[] }>(`/api/circles/${circleId}/history`)
       ]);
-      setCircle(detailRes.circle);
-      setHistory(historyRes.items);
+      if (seq !== requestSeq.current) return;
+      const loadedCircle = detailRes.circle;
 
-      if (detailRes.circle.myRole === 'OWNER') {
-        const invRes = await apiFetch<{ items: CircleInvitationSummary[] }>(`/api/circles/${circleId}/invitations`);
-        setInvitations(invRes.items);
+      const ownerView =
+        loadedCircle.myRole === 'OWNER' && Boolean(userId) && loadedCircle.ownerId === userId;
+      let loadedInvitations: CircleInvitationSummary[] = [];
+      if (ownerView) {
+        const invRes = await apiFetch<{ items: CircleInvitationSummary[] }>(
+          `/api/circles/${circleId}/invitations`
+        );
+        if (seq !== requestSeq.current) return;
+        loadedInvitations = invRes.items;
       }
+
+      circleRef.current = loadedCircle;
+      setCircle(loadedCircle);
+      setHistory(historyRes.items);
+      setInvitations(loadedInvitations);
+      setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? errorKey(err.message) : 'Could not load this reading circle.');
+      if (seq !== requestSeq.current) return;
+      if (silent) {
+        // Transient failures keep the last good view. Losing access/deletion must
+        // still stop showing stale private circle content.
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403 || err.status === 404)) {
+          circleRef.current = null;
+          setCircle(null);
+          setHistory([]);
+          setInvitations([]);
+          setError(errorKey(err.message));
+        }
+      } else {
+        circleRef.current = null;
+        setCircle(null);
+        setError(err instanceof ApiError ? errorKey(err.message) : 'Could not load this reading circle.');
+      }
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
-  }, [circleId, errorKey]);
+  }, [circleId, errorKey, userId]);
 
   useEffect(() => {
-    if (!authLoading && user) {
-      void loadCircle();
+    // Drop all state from a previous account/circle so owner-only controls or member
+    // data can never linger while a different account's circle is loading.
+    requestSeq.current += 1;
+    contextGeneration.current += 1;
+    circleRef.current = null;
+    setCircle(null);
+    setHistory([]);
+    setInvitations([]);
+    setNewlyCreatedCode(null);
+    setInviteUsername('');
+    setCopied(false);
+    setError(null);
+    setActionError(null);
+    setActionSuccess(null);
+    setSubmittingId(null);
+    setCreatingInvite(false);
+    if (authLoading || !userId) {
+      setLoading(false);
+      return;
     }
-  }, [authLoading, user, loadCircle]);
+    void loadCircle();
+  }, [authLoading, userId, circleId, loadCircle]);
+
+  useCircleRealtime({
+    userId: authLoading ? null : userId,
+    circleId,
+    onSync: () => loadCircle({ background: true })
+  });
+
+  type MutationContext = { generation: number; userId: string | null; circleId: string };
+  function captureMutationContext(): MutationContext {
+    return {
+      generation: contextGeneration.current,
+      userId: userIdRef.current,
+      circleId: circleIdRef.current
+    };
+  }
+  function isMutationContextCurrent(context: MutationContext): boolean {
+    return (
+      context.generation === contextGeneration.current &&
+      context.userId === userIdRef.current &&
+      context.circleId === circleIdRef.current
+    );
+  }
 
   async function handleComplete(assignmentId: string) {
+    const context = captureMutationContext();
     setSubmittingId(assignmentId);
     setActionError(null);
     setActionSuccess(null);
     try {
-      await apiFetch(`/api/circles/${circleId}/complete`, {
+      await apiFetch(`/api/circles/${context.circleId}/complete`, {
         method: 'POST',
         body: JSON.stringify({ assignmentId })
       });
+      if (!isMutationContextCurrent(context)) return;
       await loadCircle();
+      if (!isMutationContextCurrent(context)) return;
       setActionSuccess("Your circle reading is recorded.");
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setActionError(err instanceof ApiError ? errorKey(err.message) : 'Could not record completion.');
     } finally {
-      setSubmittingId(null);
+      if (isMutationContextCurrent(context)) setSubmittingId(null);
     }
   }
 
   async function handleCreateInvite() {
+    const context = captureMutationContext();
     setCreatingInvite(true);
     setActionError(null);
     try {
       const notifyUsername = inviteUsername.trim();
       const res = await apiFetch<{ invitation: { inviteCode: string } }>(
-        `/api/circles/${circleId}/invitations`,
+        `/api/circles/${context.circleId}/invitations`,
         {
           method: 'POST',
           body: JSON.stringify({
@@ -114,74 +200,100 @@ export default function CircleDetailPage() {
           })
         }
       );
+      if (!isMutationContextCurrent(context)) return;
       setNewlyCreatedCode(res.invitation.inviteCode);
       setInviteUsername('');
       setCopied(false);
       await loadCircle();
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setActionError(err instanceof ApiError ? errorKey(err.message) : 'Could not create invitation.');
     } finally {
-      setCreatingInvite(false);
+      if (isMutationContextCurrent(context)) setCreatingInvite(false);
     }
   }
 
   async function handleRevokeInvite(inviteId: string) {
+    const context = captureMutationContext();
     setActionError(null);
     try {
-      await apiFetch(`/api/circles/${circleId}/invitations/${inviteId}`, { method: 'DELETE' });
+      await apiFetch(`/api/circles/${context.circleId}/invitations/${inviteId}`, {
+        method: 'DELETE'
+      });
+      if (!isMutationContextCurrent(context)) return;
       await loadCircle();
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setActionError(err instanceof ApiError ? errorKey(err.message) : 'Could not revoke invitation.');
     }
   }
 
   async function handleRemoveMember(targetUserId: string, targetName: string) {
+    const context = captureMutationContext();
     if (!window.confirm(t('Remove {name} from this circle? Past group progress will remain intact.', {name: targetName}))) {
       return;
     }
+    if (!isMutationContextCurrent(context)) return;
     setActionError(null);
     try {
-      await apiFetch(`/api/circles/${circleId}/members/${targetUserId}`, { method: 'DELETE' });
+      await apiFetch(`/api/circles/${context.circleId}/members/${targetUserId}`, {
+        method: 'DELETE'
+      });
+      if (!isMutationContextCurrent(context)) return;
       await loadCircle();
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setActionError(err instanceof ApiError ? errorKey(err.message) : 'Could not remove member.');
     }
   }
 
   async function handleLeaveCircle() {
+    const context = captureMutationContext();
     if (!window.confirm(t('Leave this reading circle? Historical group records will remain preserved.'))) {
       return;
     }
+    if (!isMutationContextCurrent(context)) return;
     setActionError(null);
     try {
-      await apiFetch(`/api/circles/${circleId}/leave`, { method: 'POST' });
+      await apiFetch(`/api/circles/${context.circleId}/leave`, { method: 'POST' });
+      if (!isMutationContextCurrent(context)) return;
       router.push('/together');
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setActionError(err instanceof ApiError ? errorKey(err.message) : 'Could not leave circle.');
     }
   }
 
   async function handleDeleteCircle() {
+    const context = captureMutationContext();
     if (!window.confirm(t('Delete this private reading circle permanently? This cannot be undone.'))) {
       return;
     }
+    if (!isMutationContextCurrent(context)) return;
     setActionError(null);
     try {
-      await apiFetch(`/api/circles/${circleId}`, { method: 'DELETE' });
+      await apiFetch(`/api/circles/${context.circleId}`, { method: 'DELETE' });
+      if (!isMutationContextCurrent(context)) return;
       router.push('/together');
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setActionError(err instanceof ApiError ? errorKey(err.message) : 'Could not delete circle.');
     }
   }
 
   async function handleCopyCode(code: string) {
+    const context = captureMutationContext();
     try {
       await navigator.clipboard.writeText(code);
+      if (!isMutationContextCurrent(context)) return;
       setCopied(true);
     } catch {
+      if (!isMutationContextCurrent(context)) return;
       setCopied(false);
     }
   }
+
+  const isOwner = Boolean(circle && userId && circle.myRole === 'OWNER' && circle.ownerId === userId);
 
   return (
     <OolaichuvadiPage
@@ -306,43 +418,50 @@ export default function CircleDetailPage() {
               </div>
 
               <ul className="divide-y divide-manuscript-border/60 border-t border-manuscript-border/60">
-                {circle.todayProgress.members.map((m) => {
-                  const memberRecord = circle.members.find((cm) => cm.userId === m.userId);
+                {circle.members.map((member) => {
+                  const todayStatus = circle.todayProgress.members.find(
+                    (tm) => tm.userId === member.userId
+                  );
+                  const completed = todayStatus?.completed ?? false;
                   return (
-                    <li key={m.userId ?? m.username} className="py-3 flex items-center justify-between gap-3">
+                    <li key={member.userId} className="py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-manuscript-ink truncate">
-                          {m.username}
-                          {m.isCurrentUser ? (
+                          {member.username}
+                          {member.isCurrentUser ? (
                             <span className="ml-1.5 text-[11px] text-manuscript-muted">{t("(you)")}</span>
                           ) : null}
-                          {memberRecord?.role === 'OWNER' ? (
-                            <span className="ml-1.5 text-[10px] uppercase tracking-wider text-manuscript-accent border border-manuscript-border px-1.5 py-0.5 rounded-sm">
-                              {t("Owner")}
-                            </span>
-                          ) : null}
+                          <span
+                            className={`ml-1.5 text-[10px] uppercase tracking-wider border border-manuscript-border px-1.5 py-0.5 rounded-sm ${
+                              member.role === 'OWNER'
+                                ? 'text-manuscript-accent'
+                                : 'text-manuscript-muted'
+                            }`}
+                          >
+                            {member.role === 'OWNER' ? t("Owner") : t("Member")}
+                          </span>
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span
                           className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-sm border ${
-                            m.completed
+                            completed
                               ? 'border-manuscript-dark bg-manuscript-accent text-manuscript-surface'
                               : 'border-manuscript-border bg-manuscript-surface text-manuscript-muted'
                           }`}
                         >
-                          {m.completed ? (
+                          {completed ? (
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                           ) : (
                             <Clock className="h-3 w-3" aria-hidden="true" />
                           )}
-                          {m.completed ? t("Completed") : t("Pending")}
+                          {completed ? t("Completed") : t("Pending")}
                         </span>
-                        {circle.myRole === 'OWNER' && !m.isCurrentUser && m.userId ? (
+                        {isOwner && !member.isCurrentUser && member.role !== 'OWNER' ? (
                           <button
                             type="button"
-                            onClick={() => void handleRemoveMember(m.userId!, m.username)}
-                            aria-label={t('Remove {name}', {name: m.username})}
+                            onClick={() => void handleRemoveMember(member.userId, member.username)}
+                            aria-label={t('Remove {name}', {name: member.username})}
                             className="p-1 rounded-sm text-manuscript-muted hover:text-manuscript-dark cursor-pointer"
                           >
                             <UserMinus className="h-4 w-4" aria-hidden="true" />
@@ -418,7 +537,7 @@ export default function CircleDetailPage() {
           </div>
 
           {/* Owner Invitation Management */}
-          {circle.myRole === 'OWNER' ? (
+          {isOwner ? (
             <PalmLeafCard variant="surface" className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -554,7 +673,7 @@ export default function CircleDetailPage() {
 
           {/* Circle Management Actions */}
           <div className="flex justify-end">
-            {circle.myRole === 'OWNER' ? (
+            {isOwner ? (
               <button type="button" onClick={() => void handleDeleteCircle()} className="btn btn-danger btn-sm">
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("Delete Reading Circle")}

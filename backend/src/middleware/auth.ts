@@ -4,6 +4,7 @@ import { env } from '../config/env.js';
 import { sha256Hex } from '../lib/crypto.js';
 import { AppError } from '../lib/errors.js';
 import { clearSessionCookie } from '../lib/cookies.js';
+import type { SessionRevocationBus } from '../services/sessionRevocationBus.js';
 
 export interface AuthenticatedUser {
   id: string;
@@ -19,7 +20,11 @@ export interface RequestWithAuth extends Request {
   sessionId?: string;
 }
 
-export function createAuthMiddleware(prisma: PrismaClient, clock: () => Date) {
+export function createAuthMiddleware(
+  prisma: PrismaClient,
+  clock: () => Date,
+  sessionRevocationBus?: Pick<SessionRevocationBus, 'revoke'>
+) {
   async function resolveSession(req: Request, res: Response): Promise<{ user: AuthenticatedUser; sessionId: string } | null> {
     const rawToken = req.cookies?.[env.SESSION_COOKIE_NAME];
     if (typeof rawToken !== 'string' || rawToken.length < 16) {
@@ -51,6 +56,12 @@ export function createAuthMiddleware(prisma: PrismaClient, clock: () => Date) {
     const now = clock();
     if (session.expiresAt.getTime() <= now.getTime()) {
       await prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
+      try {
+        // Revocation notification is best-effort and must never change the auth response.
+        sessionRevocationBus?.revoke(session.id);
+      } catch {
+        // Ignore notifier failures after the expired session has been removed.
+      }
       clearSessionCookie(res);
       return null;
     }

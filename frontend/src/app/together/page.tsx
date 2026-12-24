@@ -2,11 +2,12 @@
 
 
 import { useI18n } from '@/i18n';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, Loader2, Plus } from 'lucide-react';
 import { ApiError, apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useCircleRealtime } from '@/lib/circle-realtime';
 import type { CircleSummary } from '@/lib/types';
 import {
   ManuscriptEmpty,
@@ -22,6 +23,12 @@ export default function TogetherPage() {
   const { t, errorKey } = useI18n();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
+  const requestSeq = useRef(0);
+  const contextGeneration = useRef(0);
+  const userIdRef = useRef<string | null>(userId);
+  userIdRef.current = userId;
+  const hasLoadedCircles = useRef(false);
   const [circles, setCircles] = useState<CircleSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,27 +42,72 @@ export default function TogetherPage() {
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 
-  const loadCircles = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const loadCircles = useCallback(async (options: { background?: boolean } = {}) => {
+    const seq = ++requestSeq.current;
+    // Silent background refreshes keep the current cards visible and preserve form inputs.
+    const silent = Boolean(options.background) && hasLoadedCircles.current;
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await apiFetch<{ items: CircleSummary[] }>('/api/circles');
+      if (seq !== requestSeq.current) return;
+      hasLoadedCircles.current = true;
       setCircles(res.items);
+      setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? errorKey(err.message) : 'Unable to load reading circles.');
+      if (seq !== requestSeq.current) return;
+      // A transient failed refresh must not replace healthy data with an error state.
+      // An expired session is still surfaced so the user can sign in again.
+      if (!silent || (err instanceof ApiError && err.status === 401)) {
+        setError(err instanceof ApiError ? errorKey(err.message) : 'Unable to load reading circles.');
+      }
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, [errorKey]);
 
   useEffect(() => {
-    if (!authLoading && user) {
-      void loadCircles();
+    // Clear any state from a previous signed-in account before loading this one's circles.
+    requestSeq.current += 1;
+    contextGeneration.current += 1;
+    hasLoadedCircles.current = false;
+    setCircles([]);
+    setError(null);
+    setNewName('');
+    setNewDescription('');
+    setInviteCode('');
+    setCreateError(null);
+    setJoinError(null);
+    setCreating(false);
+    setJoining(false);
+    if (authLoading || !userId) {
+      setLoading(false);
+      return;
     }
-  }, [authLoading, user, loadCircles]);
+    void loadCircles();
+  }, [authLoading, userId, loadCircles]);
+
+  useCircleRealtime({
+    userId: authLoading ? null : userId,
+    onSync: () => loadCircles({ background: true })
+  });
+
+  type MutationContext = { generation: number; userId: string | null };
+  function captureMutationContext(): MutationContext {
+    return { generation: contextGeneration.current, userId: userIdRef.current };
+  }
+  function isMutationContextCurrent(context: MutationContext): boolean {
+    return (
+      context.generation === contextGeneration.current &&
+      context.userId === userIdRef.current
+    );
+  }
 
   async function handleCreateCircle(e: React.FormEvent) {
     e.preventDefault();
+    const context = captureMutationContext();
     setCreateError(null);
     setCreating(true);
     try {
@@ -67,18 +119,21 @@ export default function TogetherPage() {
           timezone: user?.timezone || 'Asia/Kolkata'
         })
       });
+      if (!isMutationContextCurrent(context)) return;
       setNewName('');
       setNewDescription('');
       router.push(`/together/${res.circle.id}`);
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setCreateError(err instanceof ApiError ? errorKey(err.message) : 'Could not create reading circle.');
     } finally {
-      setCreating(false);
+      if (isMutationContextCurrent(context)) setCreating(false);
     }
   }
 
   async function handleJoinCircle(e: React.FormEvent) {
     e.preventDefault();
+    const context = captureMutationContext();
     setJoinError(null);
     setJoining(true);
     try {
@@ -86,12 +141,14 @@ export default function TogetherPage() {
         method: 'POST',
         body: JSON.stringify({ inviteCode: inviteCode.trim() })
       });
+      if (!isMutationContextCurrent(context)) return;
       setInviteCode('');
       router.push(`/together/${res.circle.id}`);
     } catch (err) {
+      if (!isMutationContextCurrent(context)) return;
       setJoinError(err instanceof ApiError ? errorKey(err.message) : 'Could not join reading circle.');
     } finally {
-      setJoining(false);
+      if (isMutationContextCurrent(context)) setJoining(false);
     }
   }
 

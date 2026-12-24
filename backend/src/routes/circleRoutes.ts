@@ -5,6 +5,9 @@ import type { RequestWithAuth } from '../middleware/auth.js';
 import { inviteRateLimiter } from '../middleware/rateLimit.js';
 import { asyncHandler, validateBody } from '../middleware/validate.js';
 import type { createCircleService } from '../services/circleService.js';
+import type { CircleEventBus } from '../services/circleEventBus.js';
+import type { SessionRevocationBus } from '../services/sessionRevocationBus.js';
+import { createCircleEventsHandler, type CircleSseOptions } from './circleEvents.js';
 
 const createCircleSchema = z.object({
   name: z.string().trim().min(2, 'Circle name must be at least 2 characters.').max(60),
@@ -39,11 +42,20 @@ const completeCircleSchema = z.object({
 
 export function createCircleRouter(
   circleService: ReturnType<typeof createCircleService>,
-  requireAuth: ReturnType<typeof import('../middleware/auth.js').createAuthMiddleware>['requireAuth']
+  requireAuth: ReturnType<typeof import('../middleware/auth.js').createAuthMiddleware>['requireAuth'],
+  circleEventBus: CircleEventBus,
+  sessionRevocationBus: SessionRevocationBus,
+  sseOptions?: CircleSseOptions
 ) {
   const router = Router();
 
-  // NOTE: /join must be declared before /:id
+  // NOTE: /join and /events must be declared before /:id
+  router.get(
+    '/events',
+    requireAuth,
+    createCircleEventsHandler(circleEventBus, sessionRevocationBus, sseOptions)
+  );
+
   router.post(
     '/join',
     requireAuth,

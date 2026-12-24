@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { generateOpaqueToken, hashPassword, sha256Hex, verifyPassword } from '../lib/crypto.js';
 import { dateStringToDbDate, dbDateToDateString, getLocalDateString, isValidTimezone } from '../lib/date.js';
 import { AppError, isPrismaUniqueError } from '../lib/errors.js';
+import type { SessionRevocationBus } from './sessionRevocationBus.js';
 
 export interface AuthSessionResult {
   token: string;
@@ -17,7 +18,11 @@ export interface AuthSessionResult {
   };
 }
 
-export function createAuthService(prisma: PrismaClient, clock: () => Date) {
+export function createAuthService(
+  prisma: PrismaClient,
+  clock: () => Date,
+  sessionRevocationBus: SessionRevocationBus
+) {
   async function setPreferredLanguage(userId: string, preferredLanguage: 'ta' | 'en' | 'tl') {
     await prisma.user.update({where: {id: userId}, data: {preferredLanguage}});
   }
@@ -144,6 +149,7 @@ export function createAuthService(prisma: PrismaClient, clock: () => Date) {
   async function logout(sessionId: string | undefined): Promise<void> {
     if (!sessionId) return;
     await prisma.session.delete({ where: { id: sessionId } }).catch(() => undefined);
+    sessionRevocationBus.revoke(sessionId);
   }
 
   async function changePassword(input: {
@@ -164,19 +170,50 @@ export function createAuthService(prisma: PrismaClient, clock: () => Date) {
 
     const newHash = await hashPassword(input.newPassword);
 
-    await prisma.$transaction([
-      prisma.user.update({
+    const revokedSessionIds: string[] = [];
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
         where: { id: input.userId },
         data: { passwordHash: newHash }
-      }),
-      // Revoke all other sessions on password change
-      prisma.session.deleteMany({
-        where: {
-          userId: input.userId,
-          id: { not: input.currentSessionId }
+      });
+
+      // Delete other sessions by explicit ID and repeat until none remain so a
+      // session created concurrently after a read is still captured and notified.
+      while (true) {
+        const otherSessions = await tx.session.findMany({
+          where: {
+            userId: input.userId,
+            id: { not: input.currentSessionId }
+          },
+          select: { id: true }
+        });
+        if (otherSessions.length === 0) break;
+
+        const ids = otherSessions.map((session) => session.id);
+        const deleted = await tx.session.deleteMany({
+          where: { id: { in: ids } }
+        });
+
+        if (deleted.count === ids.length) {
+          revokedSessionIds.push(...ids);
+          continue;
         }
-      })
-    ]);
+
+        // Another request may have deleted some of these sessions concurrently.
+        // Record only the ones that are actually gone; retry any still present.
+        const remaining = await tx.session.findMany({
+          where: { id: { in: ids } },
+          select: { id: true }
+        });
+        const remainingIds = new Set(remaining.map((session) => session.id));
+        for (const id of ids) {
+          if (!remainingIds.has(id)) revokedSessionIds.push(id);
+        }
+        if (deleted.count === 0) break;
+      }
+    });
+
+    sessionRevocationBus.revokeMany(revokedSessionIds);
   }
 
   async function deleteAccount(input: { userId: string; currentPassword: string }): Promise<void> {
@@ -190,7 +227,13 @@ export function createAuthService(prisma: PrismaClient, clock: () => Date) {
       throw new AppError(401, 'INVALID_PASSWORD', 'Password confirmation did not match.');
     }
 
+    const userSessions = await prisma.session.findMany({
+      where: { userId: input.userId },
+      select: { id: true }
+    });
+
     await prisma.user.delete({ where: { id: input.userId } });
+    sessionRevocationBus.revokeMany(userSessions.map((session) => session.id));
   }
 
   return {

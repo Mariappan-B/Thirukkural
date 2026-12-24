@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { ApiError, apiFetch } from '@/lib/api';
-import { useAuth } from '@/lib/auth-context';
+import { broadcastAuthChange, useAuth } from '@/lib/auth-context';
 import { safeNextPath } from '@/lib/routes';
 import type { UserSummary } from '@/lib/types';
 import { LogoMark } from './LogoMark';
@@ -63,6 +63,7 @@ export function AuthForm({
       });
       setSessionUser(data.user);
       await refresh();
+      broadcastAuthChange();
       router.push(destinationAfterAuth());
     } catch (err) {
       if (err instanceof ApiError) {

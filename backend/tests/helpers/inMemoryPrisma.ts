@@ -109,6 +109,19 @@ function applySelect(obj: Row, select: Row | undefined): Row {
   return out;
 }
 
+function cloneStoreValue<T>(value: T): T {
+  if (value instanceof Date) return new Date(value.getTime()) as unknown as T;
+  if (Array.isArray(value)) return value.map((item) => cloneStoreValue(item)) as unknown as T;
+  if (value && typeof value === 'object') {
+    const out: Row = {};
+    for (const [key, entry] of Object.entries(value as Row)) {
+      out[key] = cloneStoreValue(entry);
+    }
+    return out as T;
+  }
+  return value;
+}
+
 /**
  * In-memory relational PrismaClient fake enforcing unique constraints, foreign keys,
  * cascades, and onDelete: SetNull for deterministic HTTP API integration tests.
@@ -275,10 +288,44 @@ export function createInMemoryPrisma(): PrismaClient {
     store.circleStreaks = store.circleStreaks.filter((s) => s.circleId !== circleId);
   }
 
+  // Interactive transactions are serialized and rolled back on error. This mirrors
+  // the ordering of PostgreSQL row locks used by the join flow closely enough for
+  // deterministic API tests; $queryRaw is a lock stub and does not model real
+  // database locking/isolation behavior, so real PostgreSQL integration coverage
+  // is still required for genuine row-lock verification.
+  let transactionQueue: Promise<unknown> = Promise.resolve();
+
+  function applyUpdateData(target: Row, data: Row) {
+    for (const [k, v] of Object.entries(data)) {
+      if (v && typeof v === 'object' && 'increment' in (v as Row)) {
+        target[k] = (target[k] ?? 0) + (v as Row).increment;
+      } else {
+        target[k] = v;
+      }
+    }
+  }
+
   const client: any = {
     $queryRaw: async () => [{ '?column?': 1 }],
     $transaction: async (arg: any) => {
-      if (typeof arg === 'function') return arg(client);
+      if (typeof arg === 'function') {
+        const run = transactionQueue.then(async () => {
+          const snapshot = cloneStoreValue(store);
+          try {
+            return await arg(client);
+          } catch (err) {
+            for (const key of Object.keys(store)) {
+              (store as any)[key] = cloneStoreValue((snapshot as any)[key]);
+            }
+            throw err;
+          }
+        });
+        transactionQueue = run.then(
+          () => undefined,
+          () => undefined
+        );
+        return run;
+      }
       const results = [];
       for (const op of arg) results.push(await op);
       return results;
@@ -345,6 +392,10 @@ export function createInMemoryPrisma(): PrismaClient {
     },
 
     session: {
+      findMany: async ({ where, select, orderBy }: any = {}) =>
+        sortRows(store.sessions.filter((r) => matchesWhere(r, where)), orderBy).map((s) =>
+          applySelect(s, select)
+        ),
       findUnique: async ({ where, include }: any) => {
         const s = store.sessions.find((r) => matchesWhere(r, where));
         if (!s) return null;
@@ -634,14 +685,13 @@ export function createInMemoryPrisma(): PrismaClient {
       update: async ({ where, data }: any) => {
         const inv = store.circleInvitations.find((r) => matchesWhere(r, where));
         if (!inv) throw new Error('Invitation not found');
-        for (const [k, v] of Object.entries(data)) {
-          if (v && typeof v === 'object' && 'increment' in (v as Row)) {
-            inv[k] += (v as Row).increment;
-          } else {
-            inv[k] = v;
-          }
-        }
+        applyUpdateData(inv, data);
         return { ...inv };
+      },
+      updateMany: async ({ where, data }: any) => {
+        const rows = store.circleInvitations.filter((r) => matchesWhere(r, where));
+        for (const inv of rows) applyUpdateData(inv, data);
+        return { count: rows.length };
       }
     },
 
